@@ -1,4 +1,3 @@
-
 import Stripe from "stripe";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
@@ -57,11 +56,13 @@ export async function POST(req: NextRequest) {
 
     if (tipoProducto === "simulador") {
       producto = await Simulador.findById(productoId);
+
     } else if (tipoProducto === "paquete") {
       producto = await Paquete.findOne({
         _id: productoId,
         activo: true,
       });
+
     } else {
       producto = await Guia.findOne({
         _id: productoId,
@@ -76,14 +77,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Obtener y validar el precio en pesos mexicanos
-    const precio = producto.precio;
+    // Obtener el precio del producto
+    let precio = producto.precio;
 
+    // Aplicar descuento únicamente a las guías
+    if (
+      tipoProducto === "guia" &&
+      typeof producto.precio_descuento === "number" &&
+      Number.isFinite(producto.precio_descuento) &&
+      producto.precio_descuento >= 0 &&
+      producto.precio_descuento < producto.precio
+    ) {
+      precio = producto.precio_descuento;
+    }
+
+    // Validar el precio en pesos mexicanos
     if (
       typeof precio !== "number" ||
       !Number.isFinite(precio) ||
       precio <= 0 ||
-      !Number.isInteger(precio * 100)
+      Math.abs(
+        precio * 100 - Math.round(precio * 100)
+      ) > 0.000001
     ) {
       return NextResponse.json(
         { error: "Precio del producto inválido" },
@@ -95,6 +110,25 @@ export async function POST(req: NextRequest) {
       process.env.NODE_ENV === "production"
         ? "https://www.simulandum.com"
         : "http://localhost:3000";
+
+    // Limpiar la descripción para Stripe
+    const descripcion = (producto.descripcion_corta || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 500);
+
+    // Definir redirecciones según el producto
+    const successUrl =
+      tipoProducto === "guia"
+        ? `${baseUrl}/plataforma/mis-guias`
+        : `${baseUrl}/plataforma/mis-simuladores`;
+
+    const cancelUrl =
+      tipoProducto === "guia"
+        ? `${baseUrl}/guias/${producto.slug}`
+        : `${baseUrl}/plataforma`;
 
     // Crear sesión de pago en Stripe
     const session = await stripe.checkout.sessions.create({
@@ -109,7 +143,9 @@ export async function POST(req: NextRequest) {
 
             product_data: {
               name: producto.titulo,
-              description: producto.descripcion_corta,
+              ...(descripcion
+                ? { description: descripcion }
+                : {}),
               images: [producto.imagen],
             },
           },
@@ -125,11 +161,12 @@ export async function POST(req: NextRequest) {
       },
 
       // Redirecciones después del pago
-      success_url: `${baseUrl}/plataforma/mis-simuladores`,
-      cancel_url: `${baseUrl}/plataforma`,
+      success_url: successUrl,
+      cancel_url: cancelUrl,
     });
 
     return NextResponse.json({ url: session.url });
+
   } catch (err) {
     console.error("Error al crear sesión de checkout:", err);
 

@@ -125,6 +125,75 @@ const SideBar = ({ toggleSideBar, isSideBarActive }: AdminHeaderProps) => {
             </div>
 
 
+            {/* Guias */}
+            <div className={styles["option-menu"]}>
+              <div
+                className={`${styles["option-menu-title"]} ${
+                  activeMenu === "guias"
+                    ? `${styles["active"]} ${styles["option-menu-selected"]}`
+                    : ""
+                }`}
+                onClick={() => toggleMenu("guias")}
+              >
+                <div className={styles["title-right"]}>
+                  <Image
+                    src="/layout/admin/book.png"
+                    alt="Simuladores Icon"
+                    width={20}
+                    height={20}
+                  />
+                  <p>Guias</p>
+                </div>
+                <Image
+                  className={styles["toggle-icon"]}
+                  src="/layout/admin/forward-icon.png"
+                  alt="Toggle Icon"
+                  width={18}
+                  height={18}
+                />
+              </div>
+
+              <div
+                className={`${styles["content"]} ${
+                  activeMenu === "guias" ? styles["show"] : ""
+                }`}
+              >
+                <Link
+                  href="/panel-de-control/guias"
+                  onClick={() => {
+                    if (!isSideBarActive && window.innerWidth < 750) {
+                      toggleSideBar();
+                    }
+                  }}
+                >
+                  <Image
+                    src="/layout/admin/round-icon.png"
+                    alt="Lista Icon"
+                    width={12}
+                    height={12}
+                  />
+                  <p>Lista</p>
+                </Link>
+
+                <Link
+                  href="/panel-de-control/crear-guia"
+                  onClick={() => {
+                    if (!isSideBarActive && window.innerWidth < 750) {
+                      toggleSideBar();
+                    }
+                  }}
+                >
+                  <Image
+                    src="/layout/admin/round-icon.png"
+                    alt="Añadir Simulador Icon"
+                    width={12}
+                    height={12}
+                  />
+                  <p>Construir guia</p>
+                </Link>
+              </div>
+            </div>
+
 
             {/* Simuladores */}
             <div className={styles["option-menu"]}>
