@@ -1,0 +1,323 @@
+/* ========================================
+   BARRA DE AVISO
+======================================== */
+
+.barraAviso {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #c62828;
+  color: #ffffff;
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+
+.barraAviso p {
+  margin: 0;
+  color: #ffffff;
+}
+
+.barraAviso strong {
+  font-weight: 700;
+}
+
+.enlaceAviso {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.enlaceAviso:hover {
+  opacity: 0.8;
+}
+
+/* ========================================
+   ANUNCIO COMPLETO
+======================================== */
+
+.anuncio {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 28px;
+  margin: 24px 0;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  color: #334155;
+  scroll-margin-top: 120px;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.iconoPrincipal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background-color: #dbeafe;
+  color: #267dbb;
+  border-radius: 10px;
+}
+
+.etiqueta {
+  display: block;
+  margin-bottom: 4px;
+  color: #267dbb;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.anuncio h2 {
+  margin: 0;
+  color: #06235b;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.anuncio p {
+  margin: 0 0 14px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.anuncio h3 {
+  margin: 22px 0 12px;
+  color: #06235b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ========================================
+   LISTA DE BENEFICIOS
+======================================== */
+
+.listaBeneficios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+}
+
+.listaBeneficios li {
+  position: relative;
+  padding-left: 27px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.listaBeneficios li::before {
+  content: "✓";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid #267dbb;
+  border-radius: 50%;
+  color: #267dbb;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ========================================
+   RECORDATORIO
+======================================== */
+
+.recordatorio {
+  padding: 18px;
+  margin: 20px 0;
+  background-color: #dbeafe;
+  border-radius: 8px;
+  border-left: 3px solid #267dbb;
+}
+
+.recordatorio h3 {
+  margin: 0 0 8px;
+  color: #06235b;
+  font-size: 15px;
+}
+
+.recordatorio p {
+  margin: 0;
+}
+
+.anuncio .despedida {
+  margin-bottom: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ========================================
+   MODAL
+======================================== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  width: calc(100% - 32px);
+  max-width: 720px;
+  max-height: 90dvh;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background-color: #ffffff;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal::backdrop {
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.modalContenido {
+  position: relative;
+  padding: 24px;
+}
+
+.modalContenido .anuncio {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.modalContenido .encabezado {
+  padding-right: 30px;
+}
+
+/* ========================================
+   BOTÓN CERRAR
+======================================== */
+
+.cerrarModal {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.cerrarModal:hover {
+  background-color: #e2e8f0;
+}
+
+/* ========================================
+   BOTÓN ENTENDIDO
+======================================== */
+
+.modalAcciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.botonEntendido {
+  background-color: #06235b;
+  color: #ffffff;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonEntendido:hover {
+  background-color: #103b80;
+}
+
+/* ========================================
+   DISEÑO RESPONSIVO
+======================================== */
+
+@media (max-width: 600px) {
+  .barraAviso {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  .anuncio {
+    padding: 18px;
+    margin: 18px 0;
+  }
+
+  .encabezado {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .iconoPrincipal {
+    width: 40px;
+    height: 40px;
+  }
+
+  .anuncio h2 {
+    font-size: 20px;
+  }
+
+  .anuncio h3 {
+    font-size: 15px;
+  }
+
+  .etiqueta {
+    font-size: 10px;
+  }
+
+  .anuncio p,
+  .listaBeneficios li {
+    font-size: 13px;
+  }
+
+  .recordatorio {
+    padding: 14px;
+  }
+
+  .modalContenido {
+    padding: 20px;
+  }
+
+  .botonEntendido {
+    width: 100%;
+  }
+}
