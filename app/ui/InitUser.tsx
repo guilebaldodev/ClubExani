@@ -6,15 +6,30 @@ import { useEffect } from "react";
 
 export default function InitUser() {
   const { isSignedIn, isLoaded, user } = useUser();
+
   const setUser = useUserStore((state) => state.setUser);
+  const resetUser = useUserStore((state) => state.resetUser);
+
+  const userId = user?.id;
 
   useEffect(() => {
-    const init = async () => {
-      if (isLoaded && isSignedIn) {
-        const res = await fetch("/api/usuario/init", { method: "POST",
-          credentials:"include"
-        });
+    if (!isLoaded) return;
 
+    if (!isSignedIn || !userId) {
+      resetUser();
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const init = async () => {
+      try {
+        const res = await fetch("/api/usuario/init", {
+          method: "POST",
+          credentials: "include",
+          cache: "no-store",
+          signal: controller.signal,
+        });
 
         if (!res.ok) {
           console.error("Fallo init user:", res.status);
@@ -23,7 +38,7 @@ export default function InitUser() {
 
         const data = await res.json();
 
-        console.log(data, "dataa");
+        if (controller.signal.aborted) return;
 
         setUser({
           clerkId: data.clerkId,
@@ -32,14 +47,19 @@ export default function InitUser() {
           estado: data.estado,
           edad: data.edad,
           rol: data.rol,
-          monedas: data.monedas,
-          simuladoresCanjeados: data.simuladoresCanjeados
+          simuladoresCanjeados: data.simuladoresCanjeados ?? [],
         });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Error al inicializar usuario:", error);
+        }
       }
     };
 
     init();
-  }, [isLoaded, isSignedIn, user, setUser]);
+
+    return () => controller.abort();
+  }, [isLoaded, isSignedIn, userId, setUser, resetUser]);
 
   return null;
 }

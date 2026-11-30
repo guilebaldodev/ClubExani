@@ -1,349 +1,377 @@
 "use client";
 
 import { useUserStore } from "@/stores/userStore";
-import style from "./curso.module.css";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useClerk, useUser } from "@clerk/nextjs";
 import { useDashboardStore } from "@/stores/progessStore";
+import { useClerk, useUser } from "@clerk/nextjs";
+import Link from "next/link";
+
+import {
+  ClipboardCheck,
+  BookOpen,
+  BarChart3,
+  ArrowRight,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Target,
+  CalendarDays,
+  ClipboardList,
+  LogIn,
+} from "lucide-react";
+
+import style from "./curso.module.css";
+
+const tools = [
+  {
+    title: "Mis simuladores",
+    description: "Practica y prepárate para tu examen.",
+    href: "/plataforma/mis-simuladores",
+    icon: ClipboardCheck,
+    color: "blue",
+  },
+  {
+    title: "Mis guías",
+    description: "Consulta tus materiales de estudio.",
+    href: "/plataforma/mis-guias",
+    icon: BookOpen,
+    color: "green",
+  },
+  {
+    title: "Mis resultados",
+    description: "Consulta tu historial y desempeño.",
+    href: "/plataforma/resultados",
+    icon: BarChart3,
+    color: "purple",
+  },
+];
 
 const CourseHome = () => {
-  const router = useRouter();
-
   const { openSignIn } = useClerk();
-
+  const { isSignedIn, isLoaded } = useUser();
   const { nombre } = useUserStore();
+  const { stats, lastProgress } = useDashboardStore();
 
-  const { isSignedIn } = useUser();
+  const date = new Intl.DateTimeFormat("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
 
-  const statsInfo = useDashboardStore();
+  const totalSimulations = isSignedIn
+    ? stats?.totalSimulations ?? 0
+    : 0;
 
+  const totalTime = isSignedIn
+    ? stats?.totalTime ?? 0
+    : 0;
 
+  const totalScore = isSignedIn
+    ? stats?.totalScore ?? 0
+    : 0;
+
+  const totalPossible = isSignedIn
+    ? stats?.totalPossible ?? 0
+    : 0;
+
+  const totalErrors = Math.max(
+    0,
+    totalPossible - totalScore
+  );
+
+  const average = isSignedIn
+    ? stats?.average ?? 0
+    : 0;
+
+  const statistics = [
+    {
+      title: "Simulaciones",
+      value: totalSimulations,
+      icon: ClipboardList,
+      color: "blue",
+    },
+    {
+      title: "Horas de práctica",
+      value: (totalTime / 3600).toFixed(1),
+      icon: Clock,
+      color: "yellow",
+    },
+    {
+      title: "Aciertos",
+      value: totalScore,
+      icon: CheckCircle2,
+      color: "green",
+    },
+    {
+      title: "Errores",
+      value: totalErrors,
+      icon: XCircle,
+      color: "red",
+    },
+    {
+      title: "Promedio acumulado",
+      value: `${average.toFixed(0)}%`,
+      icon: Target,
+      color: "purple",
+    },
+  ];
 
   return (
-    <>
-      <div className={style["user-dashboard-container"]}>
-        <div className={style["dashborad-banner"]}></div>
+    <main className={style.dashboard}>
+      <div className={style["dashboard-container"]}>
 
-        <div className={style["dashboard-titles"]}>
-          <h2>
-            ¡Tu camino al éxito académico comienza con{" "}
-            <span className={style["primary-color"]}>Simulandum</span>!
-          </h2>
-          <p>
-            Accede a simuladores realistas, repasa con propósito y mejora tu
-            desempeño en cada intento. Prepárate de forma inteligente para
-            cualquier examen.
-          </p>
-        </div>
+        {/* BIENVENIDA */}
 
-        <div className={style["user-dashboard-columns"]}>
-          <div className={style["user-dashboard-info"]}>
-            <h3>Tu informacion</h3>
-
-            <div className={style["user-dashboard-section"]}>
-              <div className={style["user-dashboards-cards"]}>
-                <div className={style["user-dashboard-card"]}>
-                  <div className={style["dashboard-img-container"]}>
-                    <div className={style["dashboard-img"]}>
-                      <Image
-                        src="/course/calendar-icon.png"
-                        alt=""
-                        width={10}
-                        height={10}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={style["dashboard-card-text"]}>
-                    {isSignedIn ? (
-                      <>
-                        <h4 className={style["title-card"]}>
-                          ¡Hola de nuevo {nombre}!
-                        </h4>
-                        <h5>
-                          Hoy es{" "}
-                          {new Intl.DateTimeFormat("es-MX", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                          }).format(new Date())}
-                        </h5>
-                        <p>
-                          “El éxito es la suma de pequeños esfuerzos repetidos
-                          cada día.”
-                        </p>
-                        <button
-                          onClick={() =>
-                            router.push("/plataforma/mis-simuladores")
-                          }
-                        >
-                          Empezar un examen
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <h4 className={style["title-card"]}>
-                          ¡Bienvenido a Simulandum!
-                        </h4>
-                        <h5>
-                          Hoy es{" "}
-                          {new Intl.DateTimeFormat("es-MX", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                          }).format(new Date())}
-                        </h5>
-                        <p>
-                          Inicia sesión para acceder a tus estadísticas y
-                          aprovechar todas las funciones de la plataforma.
-                        </p>
-
-                        <button onClick={() => openSignIn()}>
-                          Iniciar sesion
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className={style["user-dashboard-number"]}>
-                <p>{isSignedIn ? <>{statsInfo.stats?.average.toFixed(0)}</> : <>0</>}%</p>
-                <h4>Tu promedio acumulado</h4>
-                <div>
-                  <button onClick={()=>{
-                    router.push("/plataforma/resultados")
-                  }}>Ver historial</button>
-                </div>
-              </div>
+        <section className={style["welcome-banner"]}>
+          <div className={style["welcome-content"]}>
+            <div
+              className={style["welcome-date"]}
+              suppressHydrationWarning
+            >
+              <CalendarDays size={17} />
+              <span>{date}</span>
             </div>
 
-            <div className={style["user-dashboard-data"]}>
-              <div>
-                <h4>
-                  {isSignedIn ? (
-                    <>{statsInfo.stats?.totalSimulations}</>
-                  ) : (
-                    <>0</>
-                  )}
-                </h4>
-                <p>Simulaciones</p>
-              </div>
-              <div>
-                <h4>
-                  {isSignedIn ? (
-                    
-<>
-  {((statsInfo.stats?.totalTime ?? 0) / 3600) === 0
-    ? 0
-    : ((statsInfo.stats?.totalTime ?? 0) / 3600).toFixed(1)}
-</>
-                    
-                  ) : (
-                    <>0</>
-                  )}
-                </h4>
-                <p>Horas</p>
-              </div>
+            <h1>
+              {isSignedIn
+                ? `¡Hola de nuevo${nombre ? `, ${nombre}` : ""}!`
+                : "¡Bienvenido a Simulandum!"}
+            </h1>
 
-              <div>
-                <h4>
-                  {isSignedIn ? <>{statsInfo.stats?.totalScore}</> : <>0</>}
-                </h4>
-                <p>Aciertos</p>
-              </div>
+            <p>
+              {isSignedIn
+                ? "Continúa tu preparación y sigue avanzando hacia tu próximo examen."
+                : "Prepárate para tu próximo examen con simuladores y guías de estudio."}
+            </p>
 
-              <div>
-                <h4>
-                  {isSignedIn ? (
-                    <>
-                      {(statsInfo.stats?.totalPossible ?? 0) -
-                        (statsInfo.stats?.totalScore ?? 0)}
-                    </>
-                  ) : (
-                    <>0</>
-                  )}
-                </h4>
-                <p>Errores</p>
-              </div>
-            </div>
-
-            <div className={style["user-dashboard-historial"]}>
-              <h3>Ultimas Simulaciones</h3>
-
-              {isSignedIn ? (
-                <>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Examen</th>
-                        <th className={style["right"]}>Aciertos</th>
-                        <th className={style["right"]}>Duracion</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {statsInfo.lastProgress.length > 0 ? (
-                        <>
-                          {statsInfo.lastProgress.slice(0, 3).map((sim) => (
-                            <>
-                              <tr>
-                                <td>{sim.simulatorId.titulo}</td>
-                                <td className={style["right"]}>
-                                  {sim.score}/{sim.totalScore}
-                                </td>
-                                <td className={style["right"]}>
-                                  
-                                  {Math.round(sim.time / 60)} minutos
-
-                                </td>
-                              </tr>
-                            </>
-                          ))}
-                        </>
-                      ) : (
-                        <>
-                          <tr>
-                            <td>------</td>
-                            <td className={style["right"]}>------</td>
-                            <td className={style["right"]}>-----</td>
-                          </tr>
-
-                          <tr>
-                            <td>------</td>
-                            <td className={style["right"]}>------</td>
-                            <td className={style["right"]}>-----</td>
-                          </tr>
-
-
-                          <tr>
-                            <td>------</td>
-                            <td className={style["right"]}>------</td>
-                            <td className={style["right"]}>-----</td>
-                          </tr>
-                        </>
-                      )}
-                    </tbody>
-                  </table>
-                </>
+            <div className={style["welcome-actions"]}>
+              {isLoaded && !isSignedIn ? (
+                <button
+                  type="button"
+                  onClick={() => openSignIn()}
+                  className={style["welcome-button"]}
+                >
+                  <LogIn size={18} />
+                  Iniciar sesión
+                </button>
               ) : (
-                <>
-                  <div className={style["login-div"]}>
-                    <Image
-                      width={100}
-                      height={100}
-                      src={"/course/login.png"}
-                      alt="login"
-                    ></Image>
-                    <p>
-                      Inicia sesión o regístrate para acceder a tus estadísticas
-                      y aprovechar todas las funciones de la plataforma.
-                    </p>
-                    <button onClick={() => openSignIn()}>
-                      Iniciar sesión / Registrarse
-                    </button>
-                  </div>
-                </>
+                <Link
+                  href="/simuladores"
+                  className={style["welcome-button"]}
+                >
+                  Explorar simuladores
+                  <ArrowRight size={18} />
+                </Link>
               )}
             </div>
-
-            <div className={style["dashboard-section"]}>
-              <h3>Herramientas</h3>
-
-              <div className={style["tools-container"]}>
-                <div
-                  onClick={() => router.push("/plataforma/mis-simuladores")}
-                  className={style["tool-card"]}
-                >
-                  <div className={style["tool-container"]}>
-                    <div
-                      className={`${style["tool-img"]} ${style["circle-div"]}`}
-                    >
-                      <Image
-                        src="/course/writing-icon.svg"
-                        alt=""
-                        width={20}
-                        height={20}
-                      />
-                    </div>
-                    <div className={style["tool-info"]}>
-                      <p>Mis Simuladores</p>
-                    </div>
-                  </div>
-                  <div className={style["tool-forward"]}>
-                    <Image
-                      src="/course/forward-icon.png"
-                      alt="Forward"
-                      width={20}
-                      height={20}
-                    />
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => router.push("/plataforma/resultados")}
-                  className={style["tool-card"]}
-                >
-                  <div className={style["tool-container"]}>
-                    <div
-                      className={`${style["tool-img"]} ${style["circle-div"]}`}
-                    >
-                      <Image
-                        src="/course/test-icon-white.png"
-                        alt=""
-                        width={20}
-                        height={20}
-                      />
-                    </div>
-                    <div className={style["tool-info"]}>
-                      <p>Resultados</p>
-                    </div>
-                  </div>
-                  <div className={style["tool-forward"]}>
-                    <Image
-                      src="/course/forward-icon.png"
-                      alt="Forward"
-                      width={20}
-                      height={20}
-                    />
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => router.push("/plataforma/monedas")}
-                  className={style["tool-card"]}
-                >
-                  <div className={style["tool-container"]}>
-                    <div
-                      className={`${style["tool-img"]} ${style["circle-div"]}`}
-                    >
-                      <Image
-                        src="/course/white-coin.png"
-                        alt=""
-                        width={20}
-                        height={20}
-                      />
-                    </div>
-                    <div className={style["tool-info"]}>
-                      <p>Comprar Monedas</p>
-                    </div>
-                  </div>
-                  <div className={style["tool-forward"]}>
-                    <Image
-                      src="/course/forward-icon.png"
-                      alt="Forward"
-                      width={20}
-                      height={20}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
-        </div>
+
+          <div
+            className={style["welcome-decoration"]}
+            aria-hidden="true"
+          >
+            <BookOpen size={150} strokeWidth={1} />
+          </div>
+        </section>
+
+        {/* ACCESOS RÁPIDOS */}
+
+        <section className={style.section}>
+          <div className={style["section-heading"]}>
+            <h2>Mis materiales</h2>
+          </div>
+
+          <div className={style["tools-grid"]}>
+            {tools.map((tool) => {
+              const Icon = tool.icon;
+
+              const content = (
+                <>
+                  <div
+                    className={`${style["tool-icon"]} ${style[tool.color]}`}
+                  >
+                    <Icon size={28} />
+                  </div>
+
+                  <h3>{tool.title}</h3>
+
+                  <p>{tool.description}</p>
+
+                  <div
+                    className={`${style["tool-action"]} ${style[tool.color]}`}
+                  >
+                    <span>Acceder</span>
+                    <ArrowRight size={19} />
+                  </div>
+                </>
+              );
+
+              return isSignedIn ? (
+                <Link
+                  key={tool.title}
+                  href={tool.href}
+                  className={style["tool-card"]}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={tool.title}
+                  type="button"
+                  disabled={!isLoaded}
+                  onClick={() => openSignIn()}
+                  className={style["tool-card"]}
+                >
+                  {content}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ESTADÍSTICAS */}
+
+        <section className={style.section}>
+          <div className={style["section-heading"]}>
+            <h2>Tu progreso</h2>
+          </div>
+
+          <div className={style["stats-grid"]}>
+            {statistics.map((stat) => {
+              const Icon = stat.icon;
+
+              return (
+                <article
+                  key={stat.title}
+                  className={style["stat-card"]}
+                >
+                  <div
+                    className={`${style["stat-icon"]} ${style[stat.color]}`}
+                  >
+                    <Icon size={22} />
+                  </div>
+
+                  <strong>{stat.value}</strong>
+
+                  <span>{stat.title}</span>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ÚLTIMAS SIMULACIONES */}
+
+        <section className={style["history-card"]}>
+          <div className={style["history-heading"]}>
+            <h2>Últimas simulaciones</h2>
+
+            {isSignedIn && (
+              <Link
+                href="/plataforma/resultados"
+                className={style["history-link"]}
+              >
+                Ver historial
+                <ArrowRight size={17} />
+              </Link>
+            )}
+          </div>
+
+          {!isLoaded ? (
+            <div className={style["empty-state"]}>
+              <p>Cargando tus resultados...</p>
+            </div>
+          ) : !isSignedIn ? (
+            <div className={style["empty-state"]}>
+              <div className={style["empty-icon"]}>
+                <LogIn size={32} />
+              </div>
+
+              <h3>Consulta tu progreso</h3>
+
+              <p>
+                Inicia sesión para consultar tus simulaciones
+                y resultados.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => openSignIn()}
+                className={style["primary-button"]}
+              >
+                Iniciar sesión
+              </button>
+            </div>
+          ) : (lastProgress?.length ?? 0) > 0 ? (
+            <div className={style["table-container"]}>
+              <table className={style["history-table"]}>
+                <thead>
+                  <tr>
+                    <th>Examen</th>
+                    <th className={style.center}>
+                      Aciertos
+                    </th>
+                    <th className={style.right}>
+                      Duración
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {lastProgress.slice(0, 3).map((sim, index) => (
+                    <tr key={index}>
+                      <td>
+                        <div className={style["exam-name"]}>
+                          <div className={style["exam-icon"]}>
+                            <ClipboardCheck size={19} />
+                          </div>
+
+                          <span>
+                            {sim.simulatorId?.titulo ??
+                              "Simulador no disponible"}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className={style.center}>
+                        <span className={style["score-value"]}>
+                          {sim.score}/{sim.totalScore}
+                        </span>
+                      </td>
+
+                      <td className={style.right}>
+                        {Math.round(sim.time / 60)} min
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className={style["empty-state"]}>
+              <div className={style["empty-icon"]}>
+                <ClipboardList size={34} />
+              </div>
+
+              <h3>Aún no tienes simulaciones</h3>
+
+              <p>
+                Comienza a practicar y consulta aquí
+                tus resultados.
+              </p>
+
+              <Link
+                href="/plataforma/mis-simuladores"
+                className={style["primary-button"]}
+              >
+                Ir a mis simuladores
+              </Link>
+            </div>
+          )}
+        </section>
+
       </div>
-    </>
+    </main>
   );
 };
 

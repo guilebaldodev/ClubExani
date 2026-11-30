@@ -1,264 +1,321 @@
 "use client";
+
 import Link from "next/link";
-import styles from "./results.module.css";
-import { useDashboardStore } from "@/stores/progessStore";
 import Image from "next/image";
-import { useUser } from "@clerk/nextjs";
 import { useEffect } from "react";
+import { useClerk, useUser } from "@clerk/nextjs";
+import { useDashboardStore } from "@/stores/progessStore";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  ClipboardList,
+  ClipboardCheck,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  LogIn,
+  FileText,
+} from "lucide-react";
+
+import styles from "./results.module.css";
 
 const ResultsPage = () => {
-  const stats = useDashboardStore();
+  const { lastProgress } = useDashboardStore();
+  const { isSignedIn, isLoaded } = useUser();
+  const { openSignIn } = useClerk();
 
-  const { isSignedIn } = useUser();
+  const results = isSignedIn ? lastProgress ?? [] : [];
 
-
-
-  useEffect(()=>{
+  useEffect(() => {
     localStorage.removeItem("lastSimulatorData");
-  },[])
+  }, []);
 
-  
   return (
-    <>
-      <div className={styles["container"]}>
-        <div className={styles["results-title"]}>
-          <h2>Mis Resultados</h2>
+    <main className={styles.page}>
+      <div className={styles.container}>
+
+        {/* NAVEGACIÓN SUPERIOR */}
+
+        <div className={styles["top-navigation"]}>
+          <Link
+            href="/plataforma/mis-guias"
+            className={styles["back-link"]}
+          >
+            <ArrowLeft size={18} />
+            Ir a mis guías
+          </Link>
+
+          <Link
+            href="/plataforma"
+            className={styles["back-link"]}
+          >
+            Volver a mi panel
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+
+        {/* ENCABEZADO */}
+
+        <section className={styles["results-title"]}>
+          <h1>Mis resultados</h1>
+
           <p>
-            En esta sección encontrarás los resultados de tus últimas
-            simulaciones realizadas. Al hacer clic en cualquiera de ellos podrás
-            acceder al reporte detallado de ese examen en específico.
+            Consulta tus últimas simulaciones y revisa
+            tu desempeño en cada examen.
           </p>
-        </div>
+        </section>
 
+        {/* HISTORIAL */}
 
-{isSignedIn ? (
-  <>
-    <div className={styles["movil-items"]}>
-      {stats.lastProgress.map((progress, i) => (
-        <div className={styles["movil-item"]} key={i}>
-          <div className={styles["movil-item-titles"]}>
-            <div className={styles["movil-item-circle"]}>
-              <img src={progress.simulatorId.imagen} alt="simulador" />
-            </div>
-            <h3>{progress.simulatorId.titulo}</h3>
-          </div>
+        <section className={styles["history-card"]}>
+          <div className={styles["history-heading"]}>
+            <div className={styles["history-title"]}>
+              <div className={styles["history-icon"]}>
+                <ClipboardList size={23} />
+              </div>
 
-          <div className={styles["movil-item-stats"]}>
-            <div className={styles["movil-item-stat"]}>
-              <div className={styles["green"]}></div>
-              <p>{progress.score} Aciertos</p>
+              <h2>Historial de simulaciones</h2>
             </div>
 
-            <div className={styles["movil-item-stat"]}>
-              <div className={styles["red"]}></div>
-              <p>{progress.totalScore - progress.score} Errores</p>
+            {isSignedIn && (
+              <span className={styles["results-count"]}>
+                {results.length}{" "}
+                {results.length === 1
+                  ? "resultado"
+                  : "resultados"}
+              </span>
+            )}
+          </div>
+
+          {!isLoaded ? (
+            <div className={styles["empty-state"]}>
+              <p>Cargando tus resultados...</p>
             </div>
-          </div>
+          ) : !isSignedIn ? (
 
-          <div className={styles["movil-item-time"]}>
-            <img src="/course/stopwatch.png" alt="tiempo" />
-            <p>{Math.ceil(progress.time / 60)} minutos</p>
-          </div>
+            /* USUARIO SIN SESIÓN */
 
-          <div className={styles["movil-item-buttons"]}>
-            <Link href={`/plataforma/resultados/${progress._id}`}>Reporte</Link>
-          </div>
-        </div>
-      ))}
+            <div className={styles["empty-state"]}>
+              <div className={styles["empty-icon"]}>
+                <LogIn size={34} />
+              </div>
 
-      {[...Array(5 - stats.lastProgress.length)].map((_, i) => (
-        <div
-          className={`${styles["movil-item"]} ${styles["no-item"]}`}
-          key={i}
-        >
-          <div className={styles["movil-item-titles"]}>
-            <div className={styles["movil-item-circle"]}>
-              <img src="/course/grey-circle.png" alt="simulador" />
-            </div>
-            <h3>------------</h3>
-          </div>
+              <h3>Consulta tus resultados</h3>
 
-          <div className={styles["movil-item-stats"]}>
-            <div className={styles["movil-item-stat"]}>
-              <div className={styles["green"]}></div>
-              <p>--- Aciertos</p>
-            </div>
+              <p>
+                Inicia sesión para acceder al historial
+                de tus simulaciones.
+              </p>
 
-            <div className={styles["movil-item-stat"]}>
-              <div className={styles["red"]}></div>
-              <p>--- Errores</p>
-            </div>
-          </div>
-
-          <div className={styles["movil-item-time"]}>
-            <img src="/course/stopwatch.png" alt="tiempo" />
-            <p>--- minutos</p>
-          </div>
-
-          <div className={styles["movil-item-buttons"]}>
-            <Link className={styles["grey"]} href={`/plataforma/resultados`}>
-              Reporte
-            </Link>
-          </div>
-        </div>
-      ))}
-    </div>
-  </>
-) : (
-  <>
-    <div className={styles["movil-items"]}>
-      {[...Array(5)].map((_, i) => (
-        <div
-          className={`${styles["movil-item"]} ${styles["no-item"]}`}
-          key={i}
-        >
-          <div className={styles["movil-item-titles"]}>
-            <div className={styles["movil-item-circle"]}>
-              <img src="/course/grey-circle.png" alt="simulador" />
-            </div>
-            <h3>------------</h3>
-          </div>
-
-          <div className={styles["movil-item-stats"]}>
-            <div className={styles["movil-item-stat"]}>
-              <div className={styles["green"]}></div>
-              <p>--- Aciertos</p>
+              <button
+                type="button"
+                className={styles["primary-button"]}
+                onClick={() => openSignIn()}
+              >
+                Iniciar sesión
+              </button>
             </div>
 
-            <div className={styles["movil-item-stat"]}>
-              <div className={styles["red"]}></div>
-              <p>--- Errores</p>
+          ) : results.length === 0 ? (
+
+            /* SIN RESULTADOS */
+
+            <div className={styles["empty-state"]}>
+              <div className={styles["empty-icon"]}>
+                <ClipboardList size={36} />
+              </div>
+
+              <h3>Aún no tienes resultados</h3>
+
+              <p>
+                Realiza tu primera simulación y consulta
+                aquí tu desempeño.
+              </p>
+
+              <Link
+                href="/plataforma/mis-simuladores"
+                className={styles["primary-button"]}
+              >
+                Ir a mis simuladores
+                <ArrowRight size={17} />
+              </Link>
             </div>
-          </div>
 
-          <div className={styles["movil-item-time"]}>
-            <img src="/course/stopwatch.png" alt="tiempo" />
-            <p>--- minutos</p>
-          </div>
+          ) : (
+            <>
 
-          <div className={styles["movil-item-buttons"]}>
-            <Link className={styles["grey"]} href={`/plataforma/resultados`}>
-              Reporte
-            </Link>
-          </div>
-        </div>
-      ))}
-    </div>
-  </>
-)}
+              {/* TABLA PARA COMPUTADORA */}
 
-        {isSignedIn ? (
-          <>
-            <div className={styles["user-dashboard-historial"]}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Examen</th>
-                    <th className={styles["right"]}>Aciertos</th>
-                    <th className={styles["right"]}>Duración</th>
-                    <th className={styles["right"]}>Reporte de examen</th>
-                  </tr>
-                </thead>
+              <div className={styles["table-container"]}>
+                <table className={styles["results-table"]}>
+                  <thead>
+                    <tr>
+                      <th>Examen</th>
 
-                <tbody>
-                  {stats.lastProgress.map((progress, i) => (
-                    <tr key={i}>
-                      <td className={styles["td-image"]}>
-                        <div className={styles["table-img"]}>
-                          <Image
-                            alt="grey"
-                            src={progress.simulatorId.imagen}
-                            width={40}
-                            height={40}
-                          ></Image>
-                        </div>
-                        {progress.simulatorId.titulo}
-                      </td>
-                      <td className={styles["right"]}>
-                        {progress.score}/{progress.totalScore}
-                      </td>
-                      <td className={styles["right"]}>
-                        {Math.ceil(progress.time / 60)} min
-                      </td>
-                      <td className={`${styles["right"]}`}>
-                        <Link
-                          className={styles[""]}
-                          href={`/plataforma/resultados/${progress._id}`}
-                        >
-                          Reporte
-                        </Link>
-                      </td>
+                      <th className={styles.center}>
+                        Aciertos
+                      </th>
+
+                      <th className={styles.center}>
+                        Duración
+                      </th>
+
+                      <th className={styles.right}>
+                        Reporte
+                      </th>
                     </tr>
-                  ))}
-                  <>
-                    {[...Array(5 - stats.lastProgress.length)].map((_, i) => (
-                      <tr key={i}>
-                        <td className={styles["td-image"]}>
-                          <div className={styles["table-img"]}>
-                            <img src="/course/grey-circle.png" alt="" />
-                          </div>
-                          -------
-                        </td>
-                        <td className={styles["right"]}>-----</td>
-                        <td className={styles["right"]}>-----</td>
-                        <td className={`${styles["right"]}`}>
-                          <Link
-                            className={styles["grey"]}
-                            href="/plataforma/resultados"
-                          >
-                            Reporte
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </>
-                </tbody>
-              </table>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className={styles["user-dashboard-historial"]}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Examen</th>
-                    <th className={styles["right"]}>Aciertos</th>
-                    <th className={styles["right"]}>Duración</th>
-                    <th className={styles["right"]}>Reporte de examen</th>
-                  </tr>
-                </thead>
+                  </thead>
 
-                <tbody>
-                  <>
-                    {[...Array(5)].map((_, i) => (
-                      <tr key={i}>
-                        <td className={styles["td-image"]}>
-                          <div className={styles["table-img"]}>
-                            <img src="/course/grey-circle.png" alt="" />
+                  <tbody>
+                    {results.map((progress) => (
+                      <tr key={progress._id}>
+                        <td>
+                          <div className={styles["exam-info"]}>
+                            <div className={styles["exam-image"]}>
+                              {progress.simulatorId?.imagen ? (
+                                <Image
+                                  src={progress.simulatorId.imagen}
+                                  alt=""
+                                  width={46}
+                                  height={46}
+                                />
+                              ) : (
+                                <ClipboardCheck size={24} />
+                              )}
+                            </div>
+
+                            <span>
+                              {progress.simulatorId?.titulo ??
+                                "Simulador no disponible"}
+                            </span>
                           </div>
-                          -------
                         </td>
-                        <td className={styles["right"]}>-----</td>
-                        <td className={styles["right"]}>-----</td>
-                        <td className={`${styles["right"]}`}>
+
+                        <td className={styles.center}>
+                          <span className={styles["score-value"]}>
+                            {progress.score}
+                            <span className={styles["score-total"]}>
+                              /{progress.totalScore}
+                            </span>
+                          </span>
+                        </td>
+
+                        <td className={styles.center}>
+                          <div className={styles["time-value"]}>
+                            <Clock size={16} />
+
+                            <span>
+                              {Math.ceil(progress.time / 60)} min
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className={styles.right}>
                           <Link
-                            className={styles["grey"]}
-                            href="/plataforma/resultados"
+                            href={`/plataforma/resultados/${progress._id}`}
+                            className={styles["report-button"]}
                           >
-                            Reporte
+                            <FileText size={16} />
+                            Ver reporte
+                            <ArrowRight size={16} />
                           </Link>
                         </td>
                       </tr>
                     ))}
-                  </>
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* TARJETAS PARA MÓVILES */}
+
+              <div className={styles["mobile-results"]}>
+                {results.map((progress) => (
+                  <article
+                    key={progress._id}
+                    className={styles["mobile-card"]}
+                  >
+                    <div className={styles["exam-info"]}>
+                      <div className={styles["exam-image"]}>
+                        {progress.simulatorId?.imagen ? (
+                          <Image
+                            src={progress.simulatorId.imagen}
+                            alt=""
+                            width={46}
+                            height={46}
+                          />
+                        ) : (
+                          <ClipboardCheck size={24} />
+                        )}
+                      </div>
+
+                      <h3>
+                        {progress.simulatorId?.titulo ??
+                          "Simulador no disponible"}
+                      </h3>
+                    </div>
+
+                    <div className={styles["mobile-stats"]}>
+                      <div
+                        className={`${styles["mobile-stat"]} ${styles.green}`}
+                      >
+                        <CheckCircle2 size={18} />
+
+                        <div>
+                          <strong>{progress.score}</strong>
+                          <span>Aciertos</span>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`${styles["mobile-stat"]} ${styles.red}`}
+                      >
+                        <XCircle size={18} />
+
+                        <div>
+                          <strong>
+                            {Math.max(
+                              0,
+                              progress.totalScore - progress.score
+                            )}
+                          </strong>
+
+                          <span>Errores</span>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`${styles["mobile-stat"]} ${styles.blue}`}
+                      >
+                        <Clock size={18} />
+
+                        <div>
+                          <strong>
+                            {Math.ceil(progress.time / 60)} min
+                          </strong>
+
+                          <span>Duración</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/plataforma/resultados/${progress._id}`}
+                      className={styles["report-button"]}
+                    >
+                      <FileText size={17} />
+                      Ver reporte
+                      <ArrowRight size={17} />
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+
       </div>
-    </>
+    </main>
   );
 };
 

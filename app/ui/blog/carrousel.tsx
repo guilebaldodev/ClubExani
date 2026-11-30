@@ -1,22 +1,33 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import styles from "../../blog/blog.module.css";
+import styles from "./carrousel.module.css";
 
-type Simulator = {
-  id: string | number;
+export type CarouselProduct = {
+  _id: string;
   titulo: string;
+  slug: string;
   imagen: string;
-  preguntas: number;
-  monedas: number;
-  tipo: string;
-  estado: string;
+  categoria: string;
+  precio: number;
+  precio_descuento?: number | null;
+  totalPreguntas?: number;
+  tiempo?: number;
+  paginas?: number;
+  tipo?: string;
+  tipoProducto: "simulador" | "paquete" | "guia";
 };
 
 interface SimulatorCarouselProps {
-  simulators: Simulator[];
+  simulators: CarouselProduct[];
 }
+
+const formatPrice = (price: number) =>
+  price.toLocaleString("es-MX", {
+    maximumFractionDigits: 2,
+  });
 
 const SimulatorCarousel = ({
   simulators,
@@ -24,147 +35,197 @@ const SimulatorCarousel = ({
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-
-  const updateButtons = () => {
-    const carousel = carouselRef.current;
-
-    if (!carousel) return;
-
-    const maxScroll =
-      carousel.scrollWidth - carousel.clientWidth;
-
-    setCanScrollLeft(carousel.scrollLeft > 5);
-
-    setCanScrollRight(
-      carousel.scrollLeft < maxScroll - 5
-    );
-  };
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
   useEffect(() => {
-    updateButtons();
-
     const carousel = carouselRef.current;
 
     if (!carousel) return;
+
+    const updateButtons = () => {
+      const maxScroll =
+        carousel.scrollWidth - carousel.clientWidth;
+
+      setCanScrollLeft(carousel.scrollLeft > 5);
+      setCanScrollRight(carousel.scrollLeft < maxScroll - 5);
+    };
+
+    updateButtons();
 
     carousel.addEventListener("scroll", updateButtons);
 
-    window.addEventListener("resize", updateButtons);
+    const observer = new ResizeObserver(updateButtons);
+    observer.observe(carousel);
 
     return () => {
-      carousel.removeEventListener(
-        "scroll",
-        updateButtons
-      );
-
-      window.removeEventListener(
-        "resize",
-        updateButtons
-      );
+      carousel.removeEventListener("scroll", updateButtons);
+      observer.disconnect();
     };
   }, [simulators]);
 
-  const scroll = (
-    direction: "left" | "right"
-  ) => {
+  const scroll = (direction: "left" | "right") => {
     const carousel = carouselRef.current;
 
     if (!carousel) return;
 
-    const card =
-      carousel.querySelector<HTMLElement>(
-        `.${styles["simulador-card"]}`
-      );
+    const card = carousel.querySelector<HTMLElement>(
+      `.${styles.card}`
+    );
 
-    const cardWidth = card?.offsetWidth ?? 250;
-
-    const amount = cardWidth + 20;
+    const amount = (card?.offsetWidth ?? 230) + 16;
 
     carousel.scrollBy({
-      left:
-        direction === "left"
-          ? -amount
-          : amount,
-
+      left: direction === "left" ? -amount : amount,
       behavior: "smooth",
     });
   };
 
-  if (!simulators.length) {
-    return null;
-  }
+  if (!simulators.length) return null;
 
   return (
-    <div className={styles["carousel-wrapper"]}>
+    <div className={styles.wrapper}>
       <button
         type="button"
-        className={`${styles["carousel-arrow"]} ${styles["carousel-arrow-left"]}`}
+        className={`${styles.arrow} ${styles.arrowLeft}`}
         onClick={() => scroll("left")}
         disabled={!canScrollLeft}
-        aria-label="Ver simulador anterior"
+        aria-label="Producto anterior"
       >
         ‹
       </button>
 
-      <div
-        ref={carouselRef}
-        className={styles["cards-carousel"]}
-      >
-        {simulators.map((sim) => (
-          <div
-            key={sim.id}
-            className={styles["simulador-card"]}
-          >
-            <div>
-              <img
-                src={sim.imagen}
-                alt={sim.titulo}
-              />
+      <div ref={carouselRef} className={styles.carousel}>
+        {simulators.map((product) => {
+          const hasDiscount =
+            typeof product.precio_descuento === "number" &&
+            product.precio_descuento >= 0 &&
+            product.precio_descuento < product.precio;
 
-              <h4>{sim.titulo}</h4>
+          const finalPrice = hasDiscount
+            ? product.precio_descuento!
+            : product.precio;
 
-              <p>
-                <strong>
-                  {sim.preguntas}
-                </strong>{" "}
-                preguntas
-              </p>
+          const isFree = finalPrice === 0;
 
-              <p>
-                <strong>
-                  {sim.monedas}
-                </strong>{" "}
-                monedas
-              </p>
-            </div>
+          const discount = hasDiscount
+            ? Math.round(
+                ((product.precio - finalPrice) /
+                  product.precio) *
+                  100
+              )
+            : 0;
 
-            <Link
-              href={
-                sim.tipo === "paquete"
-                  ? `/plataforma/paquetes/${sim.id}`
-                  : `/plataforma/simuladores/${sim.id}`
-              }
-              className={
-                sim.estado === "listo"
-                  ? styles["boton"]
-                  : styles["grey"]
-              }
+          const route =
+            product.tipoProducto === "paquete"
+              ? "/paquetes"
+              : product.tipoProducto === "guia"
+              ? "/guias"
+              : "/simuladores";
+
+          const href = `${route}/${product.slug || product._id}`;
+
+          const productLabel =
+            product.tipoProducto === "paquete"
+              ? "Paquete de simuladores"
+              : product.tipoProducto === "guia"
+              ? "Guía de estudio PDF"
+              : product.tipo === "Diagnostico"
+              ? "Diagnóstico"
+              : "Simulador en línea";
+
+          return (
+            <article
+              key={`${product.tipoProducto}-${product._id}`}
+              className={styles.card}
             >
-              {sim.estado === "listo"
-                ? "Detalles"
-                : "Próximamente..."}
-            </Link>
-          </div>
-        ))}
+              <Link href={href} className={styles.imageWrapper}>
+                <img
+                  src={product.imagen}
+                  alt={product.titulo}
+                  className={styles.image}
+                  loading="lazy"
+                />
+
+                {isFree ? (
+                  <span className={styles.freeBadge}>
+                    GRATIS
+                  </span>
+                ) : hasDiscount ? (
+                  <span className={styles.discountBadge}>
+                    -{discount}%
+                  </span>
+                ) : null}
+              </Link>
+
+              <div className={styles.content}>
+                <span className={styles.productType}>
+                  {productLabel}
+                </span>
+
+                <Link href={href} className={styles.title}>
+                  {product.titulo}
+                </Link>
+
+                <div className={styles.metadata}>
+                  {typeof product.totalPreguntas === "number" && (
+                    <span>
+                      {product.totalPreguntas} reactivos
+                    </span>
+                  )}
+
+                  {typeof product.paginas === "number" && (
+                    <span>{product.paginas} páginas</span>
+                  )}
+
+                  {product.tipoProducto === "simulador" &&
+                    typeof product.tiempo === "number" && (
+                      <span>{product.tiempo} min</span>
+                    )}
+                </div>
+
+                <div className={styles.bottom}>
+                  <div className={styles.priceContainer}>
+                    {isFree ? (
+                      <span className={styles.freePrice}>
+                        Gratis
+                      </span>
+                    ) : (
+                      <>
+                        {hasDiscount && (
+                          <span className={styles.oldPrice}>
+                            ${formatPrice(product.precio)}
+                          </span>
+                        )}
+
+                        <div className={styles.currentPrice}>
+                          <strong>
+                            ${formatPrice(finalPrice)}
+                          </strong>
+
+                          <span>MXN</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <Link href={href} className={styles.button}>
+                    {isFree
+                      ? "Comenzar gratis"
+                      : "Ver detalles"}
+                  </Link>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <button
         type="button"
-        className={`${styles["carousel-arrow"]} ${styles["carousel-arrow-right"]}`}
+        className={`${styles.arrow} ${styles.arrowRight}`}
         onClick={() => scroll("right")}
         disabled={!canScrollRight}
-        aria-label="Ver siguiente simulador"
+        aria-label="Siguiente producto"
       >
         ›
       </button>

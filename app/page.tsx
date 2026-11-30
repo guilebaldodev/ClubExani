@@ -4,74 +4,72 @@ import styles from "./LandingPage.module.css";
 import Footer from "./ui/landingPage/Footer";
 import Header from "./ui/landingPage/LandingHeader";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+
+type Producto = { _id: string; slug?: string; titulo: string; imagen: string; precio: number; precio_descuento?: number | null; tipo?: string; examen?: string };
+const destacados = ["paquete-3-simuladores-exani-iii", "paquete-7-simuladores-exani-iii", "paquete-3-simuladores-acredita-bach-nem", "paquete-10-simuladores-acredita-bach-nem"];
+
+function Productos({ items, ruta }: { items: Producto[]; ruta: string }) {
+  return <div className={`${styles["product-grid"]} ${ruta === "paquetes" ? styles["package-grid"] : ""}`}>{items.map(p => {
+    const descuento = typeof p.precio_descuento === "number" && p.precio_descuento >= 0 && p.precio_descuento < p.precio;
+    return <Link key={p._id} href={`/${ruta}/${p.slug || p._id}`} className={`${styles["product-card"]} ${ruta === "guias" ? styles["guide-card"] : styles["sim-card"]}`}>
+      <img src={p.imagen} alt={p.titulo} loading="lazy" />
+      <div className={styles["product-info"]}><h3>{p.titulo}</h3><div className={styles["product-price"]}>{descuento && <del>${p.precio}</del>} <strong>${descuento ? p.precio_descuento : p.precio}</strong> <small>MXN</small></div><span className={styles["product-button"]}>Ver detalles</span></div>
+    </Link>;
+  })}</div>;
+}
 
 const LandingPage = () => {
+  const [guias, setGuias] = useState<Producto[]>([]);
+  const [simuladores, setSimuladores] = useState<Producto[]>([]);
+  const [paquetes, setPaquetes] = useState<Producto[]>([]);
+  useEffect(() => {
+    let activo = true;
+    const cargar = async (url: string, key: string, setter: (items: Producto[]) => void) => {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        const items = Array.isArray(json) ? json : json[key];
+        if (activo && Array.isArray(items)) setter(items);
+      } catch (error) { console.error("Error al cargar catálogo", error); }
+    };
+    void cargar("/api/guias/publicas", "guias", setGuias);
+    void cargar("/api/simuladores/publicos", "simuladores", setSimuladores);
+    void cargar("/api/paquetes/publicos", "paquetes", setPaquetes);
+    return () => { activo = false; };
+  }, []);
+  const ordenSimuladores = [
+    "exani-iii-diagnostico", "acredita-bach-nem-diagnostico",
+    "simulador-exani-iii-1", "simulador-exani-iii-2",
+    "exani-iii-metodologia-de-la-investigacion", "exani-iii-comprension-lectora", "exani-iii-redaccion-indirecta",
+    "acredita-bach-nem-simulador-1-parte-1", "acredita-bach-nem-simulador-1-parte-2",
+    "acredita-bach-nem-pensamiento-matematico", "acredita-bach-nem-cultura-digital", "acredita-bach-nem-conciencia-historica",
+  ];
+  const ordenar = (items: Producto[], slugs: string[]) => slugs.flatMap(slug => items.filter(p => p.slug === slug));
+  const simsDestacados = ordenar(simuladores, ordenSimuladores.slice(2));
+  const guiasDestacadas = [...guias].reverse().slice(0, 10);
+  const paquetesDestacados = ordenar(paquetes, destacados);
   return (
     <>
       <Header></Header>
       <div className={styles["landing-page"]}>
         <div className={styles["content-container"]}>
-          <div className={styles["landing-hero"]}>
-
-
+          <section className={styles["landing-hero"]}>
             <div className={styles["landing-hero-texts"]}>
-              <h3>
-                <span className={styles["primary-color"]}>
-                  Simula, Aprende y Avanza.
-                </span>
-              </h3>
-              <h1>Simuladores para cada examen</h1>
-              <p>
-                En Simulandum te enfrentas a simuladores que replican exámenes
-                reales. Sin mensualidades. Practica con tiempos, estructura y
-                preguntas diseñadas para evaluar lo que realmente importa.
-              </p>
+              <h3>Simula, aprende y avanza.</h3>
+              <h1>Prepárate para tu examen
+                <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span></span>
+              </h1>
+              <p>Guías de estudio y simuladores en línea para reforzar tus conocimientos y prepararte para tu próximo examen.</p>
               <div className={styles["landing-hero-buttons"]}>
-                <Link href={"/plataforma"} className={styles["primary"]}>
-                  Empezar
-                  <Image
-                    src={"/landing/start-arrow.png"}
-                    alt="right"
-                    width={25}
-                    height={25}
-                  ></Image>
-                </Link>
+                <Link href="/guias" className={styles.primary}>Ver guías</Link>
+                <Link href="/simuladores" className={styles.secondary}>Ver simuladores</Link>
               </div>
             </div>
-
-            <div className={styles["landing-hero-img"]}>
-              <Image
-                src={"/landing/containers/3.png"}
-                width={400}
-                height={400}
-                alt="Simulandum hero image"
-                style={{ width: "100%", height: "auto" }}
-              />
-            </div>
-
-          </div>
-
+          </section>
           <div className={styles["landing-numbers"]}>
-            <div className={styles["landing-number-item"]}>
-              <div className={styles["landing-number-img"]}></div>
-              <h3>+60</h3>
-              <p>Areas</p>
-            </div>
-
-            <div className={styles["landing-number-item"]}>
-              <h3>+2000</h3>
-              <p>Ejercicios</p>
-            </div>
-
-            <div className={styles["landing-number-item"]}>
-              <h3>+100</h3>
-              <p>Temas</p>
-            </div>
-
-            <div className={styles["landing-number-item"]}>
-              <h3>+50</h3>
-              <p>Programas </p>
-            </div>
+            <span>Sin mensualidades</span><span>Acceso inmediato al confirmar tu pago</span><span>Diagnósticos gratuitos</span>
           </div>
 
           <div className={styles["landing-options-container"]}>
@@ -104,14 +102,15 @@ const LandingPage = () => {
 
                   <div>
                     <div className={styles["examen-meta"]}>
-                      <span>7 simuladores</span> | <span>+450 preguntas</span>
+                      <span>7 simuladores</span> | <span>560 reactivos</span>
                     </div>
+                    <div className={styles["exam-actions"]}><Link href="/guias" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
                     <Link
-                      href={"/blog/exani-iii"}
+                      href={"/simuladores"}
                       className={styles["examen-boton"]}
                     >
                       Ver simuladores
-                    </Link>
+                    </Link></div>
                   </div>
                 </div>
               </div>
@@ -119,7 +118,7 @@ const LandingPage = () => {
               <div className={styles["examen-option"]}>
                 <div className={styles["examen-img"]}>
                   <Image
-                    src="/landing/Acredita-Bach.png"
+                    src="/landing/acredita.png"
                     alt="Acredita-Bach"
                     width={300}
                     height={180}
@@ -142,169 +141,67 @@ const LandingPage = () => {
 
                   <div>
                     <div className={styles["examen-meta"]}>
-                      <span>10 simuladores</span> | <span>+850 preguntas</span>
+                      <span>10 simuladores</span> | <span>890 reactivos</span>
                     </div>
+                    <div className={styles["exam-actions"]}><Link href="/guias" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
                     <Link
                       href={"/simuladores"}
                       className={`${styles["examen-boton"]}`}
                     >
                       Ver simuladores
-                    </Link>
+                    </Link></div>
                   </div>
                 </div>
               </div>
 
-              <div className={styles["examen-option"]}>
-                <div className={styles["examen-img"]}>
-                  <Image
-                    src="/landing/egel-plus.png"
-                    alt="Egel plus"
-                    width={300}
-                    height={180}
-                    style={{
-                      width: "100%",
-                      height: "auto",
-                      objectFit: "cover",
-                    }}
-                  />
-                </div>
-
-                <div className={styles["examen-info"]}>
-                  <div>
-                    <h3>EGEL PLUS</h3>
-                    <p>
-                      Examen especializado para egresados de licenciatura con
-                      fines de titulación y reconocimiento académico.
-                    </p>
+              {[
+                { nombre: "COLBACH", imagen: "/landing/colbach.png", descripcion: "Preparación para el examen de certificación del Colegio de Bachilleres." },
+                { nombre: "CSCA", imagen: "/landing/csca.png", descripcion: "Preparación para el examen de ingreso a licenciaturas en China dirigido a estudiantes internacionales." },
+              ].map(examen => (
+                <div key={examen.nombre} className={styles["examen-option"]}>
+                  <div className={styles["examen-img"]}>
+                    <Image
+                      src={examen.imagen}
+                      alt={examen.nombre}
+                      width={300}
+                      height={180}
+                      style={{ width: "100%", height: "auto", objectFit: "cover" }}
+                    />
                   </div>
-
-                  <div>
-                    <div className={styles["examen-meta"]}>
-                      <span>5 simuladores</span> | <span>+500 preguntas</span>
-                    </div>
-                    <Link
-                      href={"/simuladores"}
-                      className={`${styles["examen-boton"]} ${styles["grey"]}`}
-                    >
-                      Proximamente...
-                    </Link>
+                  <div className={styles["examen-info"]}>
+                    <div><h3>{examen.nombre}</h3><p>{examen.descripcion}</p></div>
+                    <div><span className={`${styles["examen-boton"]} ${styles["grey"]} ${styles["future-label"]}`}>Próximamente</span></div>
                   </div>
                 </div>
-              </div>
+              ))}
+
             </div>
           </div>
 
-          <div className={styles["landing-cards-container"]}>
-            <div className={styles["landing-cards-titles"]}>
-              <div className={styles["landing-cards-logo"]}></div>
+          <section className={styles["catalog-section"]}>
+            <div className={styles["section-heading"]}><h2>Guías de estudio</h2><Link href="/guias">Ver todas →</Link></div>
+            <Productos items={guiasDestacadas} ruta="guias" />
+          </section>
+          <section className={styles["diagnostic-strip"]}>
+            <div><h2>Comienza con un diagnóstico gratuito</h2><p>Evalúa tus conocimientos sin registrarte.</p></div>
+            <div className={styles["diagnostic-links"]}><Link href="/simuladores/acredita-bach-nem-diagnostico">ACREDITA-BACH NEM</Link><Link href="/simuladores/exani-iii-diagnostico">EXANI-III</Link></div>
+          </section>
+          <section className={styles["catalog-section"]}>
+            <div className={styles["section-heading"]}><h2>Simuladores en línea</h2><Link href="/simuladores">Ver todos →</Link></div>
+            <Productos items={simsDestacados} ruta="simuladores" />
+          </section>
+          {paquetesDestacados.length > 0 && <section className={styles["catalog-section"]}>
+            <div className={styles["section-heading"]}><h2>Paquetes de simuladores</h2><Link href="/simuladores">Ver catálogo →</Link></div>
+            <Productos items={paquetesDestacados} ruta="paquetes" />
+          </section>}
 
-              <h2>
-                Descubre todo lo que{" "}
-                <span className={styles["primary-color"]}>Simulandum</span>{" "}
-                puede hacer por ti
-              </h2>
-
-              {/* <p>
-                Hemos creado una plataforma de simuladores para que te prepares
-                de forma efectiva, sin pagar de más. Ya sea que vayas a
-                presentar el EXANI III, el EXADIEMS o cualquier otro examen de
-                admisión, aquí encontrarás herramientas que simulan con
-                precisión el entorno real del examen y te ayudan a mejorar con
-                cada intento.
-              </p> */}
-            </div>
-
-            <div className={styles["landing-cards"]}>
-              <div className={styles["landing-card"]}>
-                <Image
-                  src="/landing/test.png"
-                  alt="Simuladores"
-                  width={45}
-                  height={45}
-                />
-                <h3>Simuladores realistas</h3>
-                <p>
-                  Practica con exámenes que simulan fielmente la estructura,
-                  dificultad y tiempos del examen real.
-                </p>
-              </div>
-
-              <div className={styles["landing-card"]}>
-                <Image
-                  src="/landing/book.png"
-                  alt="Variedad de simuladores"
-                  width={40}
-                  height={40}
-                />
-                <h3>Variedad</h3>
-                <p>
-                  Cada examen disponible en Simulandum cuenta con múltiples
-                  simuladores distintos.
-                </p>
-              </div>
-
-              <div className={styles["landing-card"]}>
-                <Image
-                  src="/landing/coins.png"
-                  alt="Créditos flexibles"
-                  width={40}
-                  height={40}
-                />
-                <h3>Créditos que se adaptan a ti</h3>
-                <p>
-                  En Simulandum usas monedas para acceder a simuladores cuando
-                  tú lo decidas.
-                </p>
-              </div>
-
-              <div className={styles["landing-card"]}>
-                <Image
-                  src="/landing/chart.png"
-                  alt="Seguimiento de Progreso"
-                  width={40}
-                  height={40}
-                />
-                <h3>Seguimiento de Progreso</h3>
-                <p>
-                  Monitorea tu avance con reportes personalizados que te
-                  mostrarán qué áreas necesitas reforzar.
-                </p>
-              </div>
-              <div className={styles["landing-card"]}>
-                <Image
-                  src="/landing/light.png"
-                  alt="Recordatorios y Consejos"
-                  width={40}
-                  height={40}
-                />
-                <h3>Recordatorios y Consejos</h3>
-                <p>
-                  Recibe notificaciones con recordatorios, consejos y
-                  recomendaciones útiles que te ayudarán a estar enfocado.
-                </p>
-              </div>
-              <div className={styles["landing-card"]}>
-                <Image
-                  src="/landing/speed.png"
-                  alt="Exámen Diagnóstico"
-                  width={40}
-                  height={40}
-                />
-                <h3>Exámen Diagnóstico</h3>
-                <p>
-                  Inicia tu preparación con un diagnóstico inicial que te
-                  ayudará a identificar tus fortalezas y áreas de oportunidad.
-                </p>
-              </div>
-            </div>
-          </div>
 
           <div className={styles["landing-sections-container"]}>
             <div className={styles["landing-sections-title"]}>
               <h2>
                 ¿Por qué elegir{" "}
                 <span className={styles["primary-color"]}>Simu</span>
-                landum para prepararte para tus examenes?
+                landum para prepararte para tus exámenes?
               </h2>
             </div>
 
@@ -330,7 +227,7 @@ const LandingPage = () => {
                   examen. Así, cuando llegue el día, nada te tomará por
                   sorpresa.
                 </p>
-                <Link href={"/plataforma"}>Ver plataforma</Link>
+                <Link href={"/simuladores"}>Ver simuladores</Link>
               </div>
             </div>
 
@@ -354,7 +251,7 @@ const LandingPage = () => {
 
                 <div className={styles["landing-section-img"]}>
                   <Image
-                    src="/landing/containers/4.png"
+                    src="/landing/containers/tablet.png"
                     width={400}
                     height={400}
                     alt="Simuladores flexibles"
@@ -405,7 +302,7 @@ const LandingPage = () => {
     <q>
       Gracias a Simulandum, pude prepararme para el examen
       ACREDITA-BACH, reforzar mis conocimientos y sentirme
-      más seguro al presentar mi evaluación.
+      más segura al presentar mi evaluación.
     </q>
   </p>
 </div>

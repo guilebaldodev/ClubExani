@@ -1,0 +1,279 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.carousel {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* TARJETAS */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 210px;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  transition: border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: #004aad;
+}
+
+/* PORTADAS */
+
+.imageWrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ETIQUETAS */
+
+.freeBadge {
+  display: none;
+}
+
+.discountBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #d93636;
+  color: #fff;
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* INFORMACIÓN */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px;
+  gap: 5px;
+}
+
+.productType {
+  font-size: 11px;
+  font-weight: 500;
+  color: #777;
+}
+
+.title {
+  color: #171717;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.title:hover {
+  color: #004aad;
+}
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+  color: #777;
+  margin-top: 3px;
+}
+
+.metadata span + span::before {
+  content: "·";
+  margin-right: 6px;
+}
+
+/* PRECIOS */
+
+.bottom {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.priceContainer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oldPrice {
+  font-size: 12px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.currentPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.currentPrice strong {
+  color: #171717;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.currentPrice span {
+  font-size: 10px;
+  color: #777;
+}
+
+.freePrice {
+  font-size: 21px;
+  font-weight: 700;
+  color: #16845b;
+}
+
+/* BOTONES */
+
+.button {
+  display: block;
+  padding: 7px 10px;
+  border: 1px solid #004aad;
+  border-radius: 5px;
+  background: #fff;
+  color: #004aad;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.button:hover {
+  background: #004aad;
+  color: #fff;
+}
+
+/* FLECHAS */
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  background: #fff;
+  color: #333;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.arrow:hover:not(:disabled) {
+  background: #f2f2f2;
+}
+
+.arrow:disabled {
+  visibility: hidden;
+}
+
+.arrowLeft {
+  left: -42px;
+}
+
+.arrowRight {
+  right: -42px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+  .card {
+    flex-basis: 195px;
+  }
+
+  .arrowLeft {
+    left: -36px;
+  }
+
+  .arrowRight {
+    right: -36px;
+  }
+}
+
+@media (max-width: 550px) {
+  .carousel {
+    gap: 12px;
+  }
+
+  .card {
+    flex-basis: 180px;
+  }
+
+  .content {
+    padding: 10px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .arrow {
+    display: none;
+  }
+}
+
+.button {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid #f2c230;
+  border-radius: 6px;
+  background: #ffd54f;
+  color: #222;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.button:hover {
+  background: #f5bf24;
+  border-color: #f5bf24;
+}

@@ -1,48 +1,217 @@
+/* =====================================================
+   PÁGINA LEGAL
+===================================================== */
+
+.legal-page {
+  width: 100%;
+  min-height: 75vh;
+  background-color: #ffffff;
+  color: #172033;
+}
+
+.legal-page,
+.legal-page * {
+  box-sizing: border-box;
+}
 
 .terms-page-container {
-    width: 60%;
-    margin: auto;
-    padding: 5rem 0;
+  width: 85%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3.5rem 0 5rem;
 }
 
-.terms-page-container div{
-    padding-bottom: 3rem;
+/* =====================================================
+   ENCABEZADO
+===================================================== */
+
+.legal-header {
+  padding-bottom: 2rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid #e3e8ef;
 }
 
+.terms-page-container h1,
 .terms-page-container h2 {
-    font-size: 35px;
-    padding-bottom: 4rem;
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 600;
-    color: #003a8c;
+  font-size: 36px;
+  line-height: 1.3;
+  font-weight: 600;
+  font-family: "Fredoka", sans-serif;
+  color: #003a8c;
+  margin: 0 0 1rem;
+}
+
+.terms-page-container .last-update {
+  font-size: 14px;
+  font-weight: 400;
+  color: #64748b;
+  margin: 0;
+}
+
+/* =====================================================
+   SECCIONES
+===================================================== */
+
+.terms-page-container > div {
+  margin-bottom: 2.5rem;
+}
+
+.terms-page-container > div:last-child {
+  margin-bottom: 0;
 }
 
 .terms-page-container h3 {
-    font-size: 20px;
-    padding-bottom: 10px;
-    color: #003a8c;
-
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #003a8c;
+  margin: 0 0 1rem;
 }
+
+/* =====================================================
+   PÁRRAFOS
+===================================================== */
 
 .terms-page-container p {
-    color: #333;
-    line-height: 1.35;
-    font-size: 18px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+  color: #475569;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
 }
 
-
-.terms-page-container h3 {
-    font-size: 20px;
-    padding-bottom: 10px;
+.terms-page-container p:last-child {
+  margin-bottom: 0;
 }
 
-.terms-page-container ul{
-  margin-left: 2rem;
+.terms-page-container strong {
+  color: #172033;
+  font-weight: 600;
 }
 
-.terms-page-container ul li{
-  padding-top: 6px;
-    color: #333;
-    line-height: 1.35;
-    font-size: 18px;
+/* =====================================================
+   LISTAS
+===================================================== */
+
+.terms-page-container ul,
+.terms-page-container ol {
+  padding-left: 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.terms-page-container ul {
+  list-style-type: disc;
+}
+
+.terms-page-container ol {
+  list-style-type: decimal;
+}
+
+.terms-page-container li {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.8;
+  color: #475569;
+  padding-left: 4px;
+  margin-bottom: 0.6rem;
+}
+
+.terms-page-container li::marker {
+  color: #287cbe;
+}
+
+/* =====================================================
+   ENLACES
+===================================================== */
+
+.terms-page-container a {
+  color: #287cbe;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.terms-page-container a:hover {
+  color: #003a8c;
+}
+
+.terms-page-container a:focus-visible {
+  outline: 2px solid #287cbe;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* =====================================================
+   RESPONSIVE 950
+===================================================== */
+
+@media (max-width: 950px) {
+  .terms-page-container {
+    width: 88%;
+    padding: 3rem 0 4rem;
+  }
+
+  .terms-page-container h1,
+  .terms-page-container h2 {
+    font-size: 32px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE 570
+===================================================== */
+
+@media (max-width: 570px) {
+  .terms-page-container {
+    width: 90%;
+    padding: 2rem 0 3rem;
+  }
+
+  .legal-header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .terms-page-container h1,
+  .terms-page-container h2 {
+    font-size: 28px;
+  }
+
+  .terms-page-container h3 {
+    font-size: 19px;
+  }
+
+  .terms-page-container p,
+  .terms-page-container li {
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  .terms-page-container .last-update {
+    font-size: 12px;
+  }
+
+  .terms-page-container > div {
+    margin-bottom: 2rem;
+  }
+
+  .terms-page-container ul,
+  .terms-page-container ol {
+    padding-left: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terms-page-container a {
+    transition: none;
+  }
+}
+
+.legal-page {
+  width: 100%;
+  min-height: 75vh;
+  background-color: #f6f8fc;
+  color: #172033;
 }

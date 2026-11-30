@@ -1,0 +1,216 @@
+/* =========================================
+   CONTENIDO HTML DEL SIMULADOR
+========================================= */
+
+/* Títulos */
+
+.guia-contenido h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #003a8c;
+  margin: 0 0 16px;
+  line-height: 1.4;
+}
+
+.guia-contenido h3 {
+  font-size: 19px;
+  font-weight: 600;
+  color: #003a8c;
+  margin: 24px 0 12px;
+}
+
+/* Párrafos */
+
+.guia-contenido p {
+  font-size: 15px;
+  color: #334155;
+  line-height: 1.8;
+  margin: 0 0 16px;
+}
+
+/* Listas */
+
+.guia-contenido ul,
+.guia-contenido ol {
+  padding-left: 24px;
+  margin: 16px 0;
+}
+
+.guia-contenido li {
+  font-size: 15px;
+  color: #334155;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+/* =========================================
+   TEMARIO
+========================================= */
+
+.guia-temario {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0 0;
+}
+
+.guia-temario-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  min-height: 60px;
+  background-color: #f5f5f7;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.guia-temario-numero {
+  color: #00b5b5;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.guia-temario-item span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* =========================================
+   TABLAS
+========================================= */
+
+.guia-tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+  margin: 24px 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.guia-contenido table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.guia-contenido th {
+  padding: 16px;
+  background-color: #003a8c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.guia-contenido td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  color: #334155;
+}
+
+.guia-contenido td:last-child {
+  border-right: none;
+}
+
+.guia-contenido tr:last-child td {
+  border-bottom: none;
+}
+
+.guia-contenido tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+/* =========================================
+   CUADROS DESTACADOS
+========================================= */
+
+.guia-destacado {
+  padding: 20px;
+  margin: 24px 0;
+  background-color: #eff6ff;
+  border-left: 4px solid #003a8c;
+  border-radius: 8px;
+  color: #334155;
+}
+
+.guia-destacado p:last-child {
+  margin-bottom: 0;
+}
+
+/* =========================================
+   IMÁGENES
+========================================= */
+
+.guia-contenido img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px auto;
+  border-radius: 8px;
+}
+
+/* =========================================
+   NOTAS
+========================================= */
+
+.guia-nota {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.7;
+  margin-top: 20px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+  .guia-temario {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .guia-temario {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .guia-temario {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .guia-temario-item {
+    padding: 14px;
+    min-height: 52px;
+  }
+
+  .guia-contenido h2 {
+    font-size: 21px;
+  }
+
+  .guia-contenido h3 {
+    font-size: 18px;
+  }
+
+  .guia-contenido p {
+    font-size: 14px;
+  }
+
+  .guia-contenido th,
+  .guia-contenido td {
+    padding: 12px;
+  }
+
+  .guia-destacado {
+    padding: 16px;
+  }
+}

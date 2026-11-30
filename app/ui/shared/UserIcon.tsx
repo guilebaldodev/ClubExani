@@ -1,89 +1,119 @@
-'use client'
+"use client";
+
 import { useUserStore } from "@/stores/userStore";
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
-import styles from "./css/userIcon.module.css"
-
+import styles from "./css/userIcon.module.css";
 
 const UserIcon = () => {
-  const { nombre, monedas, email } = useUserStore();
-    const reset = useUserStore((state) => state.resetUser);
+  const { nombre, email } = useUserStore();
+  const reset = useUserStore((state) => state.resetUser);
 
   const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const router= useRouter()
-  const {signOut} = useClerk()
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const { signOut } = useClerk();
+
+  const initial = (
+    nombre.trim() || email.trim() || "U"
+  ).charAt(0).toUpperCase();
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
+  const handleSignOut = async () => {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
+
+    try {
+      await signOut();
+      reset();
+      setIsOpen(false);
+      router.replace("/");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   return (
-  <div
+    <div
       ref={menuRef}
       className={styles["container"]}
       style={{ userSelect: "none" }}
     >
-      <div className={styles["user-icon"]} onClick={toggleMenu}>
-        {nombre === "" ? email.charAt(0) : nombre.charAt(0)}
-      </div>
+      <button
+        type="button"
+        className={styles["user-icon"]}
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label="Menú de usuario"
+        aria-expanded={isOpen}
+        style={{
+          border: "none",
+          fontFamily: "inherit",
+        }}
+      >
+        {initial}
+      </button>
 
       {isOpen && (
         <div className={styles["menu-container"]}>
           <div className={styles["menu-container-title"]}>
             <div className={styles["circle"]}>
-              {nombre === "" ? email.charAt(0) : nombre.charAt(0)}
+              {initial}
             </div>
+
             <div className={styles["text"]}>
-              <p>{nombre === "" ? "Usuario" : nombre}</p>
+              <p>{nombre.trim() || "Usuario"}</p>
               <span>{email}</span>
             </div>
           </div>
 
-          <div
-            onClick={() => {
-              router.push("/creditos")
-              setIsOpen(false)
-            }}
-            className={styles["menu-item"]}
-          >
-            <img src="/layout/coins-grey.png" alt="" />
-            <p>{monedas} monedas</p>
-          </div>
-
-          {/* <div
-            onClick={() => {
-              router.push("/plataforma/cuenta")
-              setIsOpen(false)
-            }}
-            className={styles["menu-item"]}
-          >
-            <img src="/layout/config-icon.png" alt="" />
-            <p>Mi cuenta</p>
-          </div> */}
 
           <div
-            onClick={() => {
-              signOut()
-              reset()
-              setIsOpen(false)
-            }}
+            onClick={handleSignOut}
             className={styles["menu-item"]}
           >
             <img src="/layout/log-out-icon.png" alt="" />
-            <p>Cerrar sesión</p>
+
+            <p>
+              {isSigningOut
+                ? "Cerrando sesión..."
+                : "Cerrar sesión"}
+            </p>
           </div>
         </div>
       )}

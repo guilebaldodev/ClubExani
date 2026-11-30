@@ -63,7 +63,7 @@ const Contacto = () => {
                   width={26}
                   height={26}
                 />
-                <p>Guerrero, México</p>
+                <p>México</p>
               </div>
             </div>
           </div>

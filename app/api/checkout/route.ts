@@ -42,7 +42,9 @@ export async function POST(req: NextRequest) {
     await connectDB();
 
     // Verificar que el usuario existe en MongoDB
-    const usuario = await Usuario.findOne({ clerkId: userId });
+    const usuario = await Usuario.findOne({
+      clerkId: userId,
+    });
 
     if (!usuario) {
       return NextResponse.json(
@@ -55,7 +57,11 @@ export async function POST(req: NextRequest) {
     let producto;
 
     if (tipoProducto === "simulador") {
-      producto = await Simulador.findById(productoId);
+      producto = await Simulador.findOne({
+        _id: productoId,
+        activo: true,
+        tipo: { $ne: "Diagnostico" },
+      });
 
     } else if (tipoProducto === "paquete") {
       producto = await Paquete.findOne({
@@ -77,12 +83,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Obtener el precio del producto
+    // Obtener el precio regular
     let precio = producto.precio;
 
-    // Aplicar descuento únicamente a las guías
+    // Aplicar descuento a cualquier tipo de producto
     if (
-      tipoProducto === "guia" &&
       typeof producto.precio_descuento === "number" &&
       Number.isFinite(producto.precio_descuento) &&
       producto.precio_descuento >= 0 &&
@@ -111,24 +116,35 @@ export async function POST(req: NextRequest) {
         ? "https://www.simulandum.com"
         : "http://localhost:3000";
 
+    // Obtener la descripción correspondiente
+    const descripcionOriginal =
+      tipoProducto === "guia"
+        ? producto.descripcion_corta || producto.descripcion || ""
+        : producto.descripcion || "";
+
     // Limpiar la descripción para Stripe
-    const descripcion = (producto.descripcion_corta || "")
+    const descripcion = descripcionOriginal
       .replace(/<[^>]*>/g, " ")
       .replace(/&nbsp;/g, " ")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 500);
 
-    // Definir redirecciones según el producto
+    // Redirección después de una compra exitosa
     const successUrl =
       tipoProducto === "guia"
         ? `${baseUrl}/plataforma/mis-guias`
         : `${baseUrl}/plataforma/mis-simuladores`;
 
+    // Redirección cuando el usuario cancela la compra
+    const identificador = producto.slug || productoId;
+
     const cancelUrl =
       tipoProducto === "guia"
-        ? `${baseUrl}/guias/${producto.slug}`
-        : `${baseUrl}/plataforma`;
+        ? `${baseUrl}/guias/${identificador}`
+        : tipoProducto === "paquete"
+        ? `${baseUrl}/paquetes/${identificador}`
+        : `${baseUrl}/simuladores/${identificador}`;
 
     // Crear sesión de pago en Stripe
     const session = await stripe.checkout.sessions.create({
@@ -165,10 +181,15 @@ export async function POST(req: NextRequest) {
       cancel_url: cancelUrl,
     });
 
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({
+      url: session.url,
+    });
 
   } catch (err) {
-    console.error("Error al crear sesión de checkout:", err);
+    console.error(
+      "Error al crear sesión de checkout:",
+      err
+    );
 
     return NextResponse.json(
       { error: "Error creando sesión de pago" },

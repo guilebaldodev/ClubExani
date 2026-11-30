@@ -14,8 +14,24 @@ export async function POST(req: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Datos inválidos" },
+        {
+          error: "Datos inválidos",
+          detalles: parsed.error.flatten(),
+        },
         { status: 400 }
+      );
+    }
+
+    // VERIFICAR SLUG DUPLICADO
+
+    const existente = await Simulador.exists({
+      slug: parsed.data.slug,
+    });
+
+    if (existente) {
+      return NextResponse.json(
+        { error: "Ya existe un simulador con este slug" },
+        { status: 409 }
       );
     }
 
@@ -25,7 +41,19 @@ export async function POST(req: Request) {
     return NextResponse.json(saved, { status: 201 });
 
   } catch (error) {
-    console.error(error);
+    console.error("Error al crear simulador:", error);
+
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === 11000
+    ) {
+      return NextResponse.json(
+        { error: "Ya existe un simulador con este slug" },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json(
       { error: "Error interno del servidor" },
@@ -42,27 +70,42 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
 
-    const query: any = {};
+    const query: Record<string, unknown> = {};
 
     // FILTROS
 
-    if (searchParams.get("titulo")) {
+    const titulo = searchParams.get("titulo");
+    const examen = searchParams.get("examen");
+    const tipo = searchParams.get("tipo");
+    const categoria = searchParams.get("categoria");
+    const activo = searchParams.get("activo");
+
+    if (titulo) {
+      const tituloSeguro = titulo.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+      );
+
       query.titulo = {
-        $regex: searchParams.get("titulo"),
+        $regex: tituloSeguro,
         $options: "i",
       };
     }
 
-    if (searchParams.get("examen")) {
-      query.examen = searchParams.get("examen");
+    if (examen) {
+      query.examen = examen;
     }
 
-    if (searchParams.get("tipo")) {
-      query.tipo = searchParams.get("tipo");
+    if (tipo) {
+      query.tipo = tipo;
     }
 
-    if (searchParams.get("dificultad")) {
-      query.dificultad = searchParams.get("dificultad");
+    if (categoria) {
+      query.categoria = categoria;
+    }
+
+    if (activo === "true" || activo === "false") {
+      query.activo = activo === "true";
     }
 
     // MODO OPCIONES PARA SELECTORES
@@ -70,7 +113,7 @@ export async function GET(req: Request) {
     if (searchParams.get("options") === "true") {
       const simuladores = await Simulador.find(query)
         .select(
-          "_id titulo examen tipo precio imagen totalPreguntas"
+          "_id titulo slug examen categoria tipo precio precio_descuento imagen totalPreguntas activo"
         )
         .sort({ titulo: 1 })
         .lean();
@@ -82,12 +125,17 @@ export async function GET(req: Request) {
 
     // MODO LISTADO PAGINADO
 
-    const page = parseInt(
-      searchParams.get("page") || "1"
+    const page = Math.max(
+      1,
+      parseInt(searchParams.get("page") || "1", 10) || 1
     );
 
-    const limit = parseInt(
-      searchParams.get("limit") || "10"
+    const limit = Math.min(
+      100,
+      Math.max(
+        1,
+        parseInt(searchParams.get("limit") || "10", 10) || 10
+      )
     );
 
     const skip = (page - 1) * limit;
@@ -97,7 +145,8 @@ export async function GET(req: Request) {
     const simuladores = await Simulador.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     return NextResponse.json({
       simuladores,

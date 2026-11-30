@@ -246,7 +246,7 @@ const SideBar = ({ toggleSideBar, isSideBarActive }: AdminHeaderProps) => {
                 </Link>
 
                 <Link
-                  href="/panel-de-control/crear-paquete"
+                  href="/panel-de-control/crear-simulador"
                   onClick={() => {
                     if (!isSideBarActive && window.innerWidth < 750) {
                       toggleSideBar();

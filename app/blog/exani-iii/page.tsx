@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Footer from "@/app/ui/landingPage/Footer";
 import Header from "@/app/ui/landingPage/LandingHeader";
-import { simulators } from "@/consts/simulators";
+import { connectDB } from "@/app/utils/mongoose";
+import Simulador from "@/models/Simulador";
+import Paquete from "@/models/Paquete";
 import styles from "../blog.module.css";
 import Image from "next/image";
 import Link from "next/link";
-import SimulatorCarousel from "@/app/ui/blog/carrousel";
+import SimulatorCarousel, { type CarouselProduct } from "@/app/ui/blog/carrousel";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "EXANI III 2026-2027: Guía y Simuladores | Simulandum",
+  title: "EXANI-III 2027: Guía y Simuladores | Simulandum",
   description:
     "Conoce qué es el EXANI III, qué áreas evalúa, cómo se estructura y cómo prepararte para ingresar a una especialidad, maestría o doctorado.",
 
@@ -17,7 +21,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "EXANI III 2026-2027: Guía y Simuladores | Simulandum",
+    title: "EXANI-III 2027: Guía y Simuladores | Simulandum",
     description:
       "Conoce la estructura del EXANI III, sus áreas y cómo prepararte con simuladores.",
     url: "https://www.simulandum.com/blog/exani-iii",
@@ -25,15 +29,67 @@ export const metadata: Metadata = {
   },
 };
 
-const Page = () => {
-  const exani = simulators[0];
+const GENERALES = [
+  "exani-iii-diagnostico",
+  "simulador-exani-iii-1",
+  "simulador-exani-iii-2",
+  "simulador-exani-iii-3",
+];
 
-  // Diagnóstico + simuladores completos #1, #2 y #3
-  const simuladoresGenerales = exani.simulacros.slice(0, 4);
+const AREAS = [
+  "exani-iii-metodologia-de-la-investigacion",
+  "exani-iii-comprension-lectora",
+  "exani-iii-redaccion-indirecta",
+  "exani-iii-pensamiento-matematico",
+];
 
-  // Metodología, Comprensión Lectora,
-  // Redacción Indirecta y Pensamiento Matemático
-  const simuladoresPorArea = exani.simulacros.slice(5, 9);
+const PAQUETES = [
+  "paquete-3-simuladores-exani-iii",
+  "paquete-7-simuladores-exani-iii",
+];
+
+type ProductRow = Omit<CarouselProduct, "_id" | "tipoProducto"> & {
+  _id: { toString(): string };
+};
+
+function ordenarProductos(
+  rows: ProductRow[],
+  slugs: string[],
+  tipoProducto: CarouselProduct["tipoProducto"]
+): CarouselProduct[] {
+  const bySlug = new Map(rows.map((row) => [row.slug, row]));
+  return slugs.flatMap((slug) => {
+    const row = bySlug.get(slug);
+    if (!row) return [];
+    return [{
+      _id: row._id.toString(),
+      titulo: row.titulo,
+      slug: row.slug,
+      imagen: row.imagen,
+      categoria: row.categoria,
+      precio: row.precio,
+      precio_descuento: row.precio_descuento ?? null,
+      totalPreguntas: row.totalPreguntas,
+      tiempo: row.tiempo,
+      tipo: row.tipo,
+      tipoProducto,
+    }];
+  });
+}
+
+const Page = async () => {
+  await connectDB();
+  const fields = "_id titulo slug imagen categoria precio precio_descuento totalPreguntas";
+  const [simuladores, paquetes] = await Promise.all([
+    Simulador.find({ activo: true, slug: { $in: [...GENERALES, ...AREAS] } })
+      .select(`${fields} tiempo tipo`).lean<ProductRow[]>(),
+    Paquete.find({ activo: true, slug: { $in: PAQUETES } })
+      .select(fields).lean<ProductRow[]>(),
+  ]);
+
+  const simuladoresGenerales = ordenarProductos(simuladores, GENERALES, "simulador");
+  const simuladoresPorArea = ordenarProductos(simuladores, AREAS, "simulador");
+  const paquetesExani = ordenarProductos(paquetes, PAQUETES, "paquete");
 
   return (
     <>
@@ -49,7 +105,7 @@ const Page = () => {
             <h3>EXAMEN CENEVAL</h3>
 
             <h1 className={styles["article-main-title"]}>
-              EXANI III 2026-2027: guía y simuladores para ingresar al posgrado
+              EXANI-III 2027: guía completa para aspirantes a posgrado
             </h1>
 
             <div className={styles["brands"]}>
@@ -93,7 +149,7 @@ const Page = () => {
         </p>
 
         <p>
-          Si vas a presentar el EXANI III durante <strong>2026 o 2027</strong>,
+          Si vas a presentar el EXANI III durante <strong>2027</strong>,
           conocer su estructura antes de comenzar a estudiar puede ayudarte a
           organizar mejor tu preparación y evitar dedicar el mismo tiempo a
           todas las áreas.
@@ -108,6 +164,12 @@ const Page = () => {
         {/* =====================================================
             QUÉ ES
         ====================================================== */}
+
+        <p>
+          <Link href="/simuladores/exani-iii-diagnostico" className={styles["link"]}>
+            <strong>Realiza el diagnóstico gratuito del EXANI-III</strong>
+          </Link> para conocer tu nivel inicial antes de organizar tu estudio.
+        </p>
 
         <h2>¿Qué es el EXANI III?</h2>
 
@@ -256,69 +318,72 @@ const Page = () => {
       ====================================================== */}
 
       <div className={styles["blog-container"]}>
-        <h2>¿Qué evalúa cada área del EXANI III?</h2>
+        <h2>¿Qué evalúa cada área del EXANI-III?</h2>
+        <p>El EXANI-III evalúa cuatro áreas que requieren diferentes habilidades y estrategias de preparación.</p>
+
+        <h3>Metodología de la investigación</h3>
+        <p>Evalúa conocimientos sobre problemas de investigación, objetivos, hipótesis, variables, diseños metodológicos y análisis de información. Es importante comprender cómo se aplican estos conceptos en situaciones de investigación.</p>
+
+        <h3>Comprensión lectora</h3>
+        <p>Evalúa la capacidad de interpretar textos, identificar ideas principales, establecer relaciones entre fragmentos y reconocer el propósito del autor. La precisión al identificar información relevante es fundamental.</p>
+
+        <h3>Redacción indirecta</h3>
+        <p>Evalúa la capacidad de reconocer la forma adecuada de expresar ideas por escrito, considerando aspectos de coherencia, cohesión, gramática y ortografía. Los reactivos requieren identificar la opción mejor redactada.</p>
+
+        <h3>Pensamiento matemático</h3>
+        <p>Evalúa el razonamiento matemático y la resolución de problemas mediante la interpretación de datos, la selección de procedimientos y la aplicación de conceptos matemáticos.</p>
+
+      </div>
+
+      {/* =====================================================
+          CARRUSEL 2
+      ====================================================== */}
+
+      <section className={styles["article-wide-section"]}>
+        <div className={styles["section-heading"]}>
+          <h2>Practica por área</h2>
+
+          <p>
+            Si ya sabes dónde necesitas mejorar, puedes concentrar tu práctica
+            en una sección específica del EXANI III.
+          </p>
+        </div>
+
+        <SimulatorCarousel simulators={simuladoresPorArea} />
+      </section>
+
+      {/* =====================================================
+          FECHAS 2027
+      ====================================================== */}
+
+      <div className={styles["blog-container"]}>
+        <h2>Fechas del EXANI-III 2027</h2>
 
         <p>
-          Aunque todas forman parte del mismo examen, cada área requiere un tipo
-          diferente de preparación. Conocer estas diferencias puede ayudarte a
-          organizar mejor tu tiempo de estudio.
+          Ceneval ha publicado cuatro aplicaciones nacionales para 2027 en la
+          modalidad Examen desde casa. El registro se realiza directamente
+          con Ceneval.
         </p>
 
-        <h2>Metodología de la investigación</h2>
+        <div className={styles["table-wrapper"]}>
+          <table className={styles["article-table"]}>
+            <thead>
+              <tr>
+                <th>Periodo de registro</th>
+                <th>Aplicación</th>
+                <th>Resultados</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>23 nov. 2026 – 18 ene. 2027</td><td>20 de febrero</td><td>5 de marzo</td></tr>
+              <tr><td>15 feb. – 22 mar. 2027</td><td>24 de abril</td><td>7 de mayo</td></tr>
+              <tr><td>10 may. – 14 jun. 2027</td><td>17 de julio</td><td>30 de julio</td></tr>
+              <tr><td>9 ago. – 13 sep. 2027</td><td>16 de octubre</td><td>29 de octubre</td></tr>
+            </tbody>
+          </table>
+        </div>
 
-        <p>
-          Evalúa conocimientos relacionados con el proceso de investigación,
-          como la identificación de problemas, objetivos, hipótesis, variables,
-          diseños de investigación y análisis de información.
-        </p>
 
-        <p>
-          Más que memorizar definiciones aisladas, es importante aprender a
-          reconocer cómo se utilizan estos conceptos dentro de situaciones de
-          investigación.
-        </p>
-
-        <h2>Comprensión lectora</h2>
-
-        <p>
-          En esta área deberás interpretar información contenida en distintos
-          textos, identificar ideas principales, establecer relaciones entre
-          fragmentos y comprender el propósito de lo que estás leyendo.
-        </p>
-
-        <p>
-          Leer rápido ayuda, pero lo más importante es ser capaz de{" "}
-          <strong>identificar información relevante sin perder precisión</strong>.
-        </p>
-
-        <h2>Redacción indirecta</h2>
-
-        <p>
-          Evalúa tu capacidad para reconocer la forma correcta de expresar una
-          idea por escrito. Pueden aparecer aspectos relacionados con
-          coherencia, cohesión, gramática, ortografía y organización del
-          discurso.
-        </p>
-
-        <p>
-          En lugar de pedirte escribir un texto completo, los reactivos suelen
-          exigir que identifiques cuál opción presenta una redacción más
-          adecuada.
-        </p>
-
-        <h2>Pensamiento matemático</h2>
-
-        <p>
-          Esta área se concentra en la resolución de problemas mediante
-          razonamiento matemático. No se trata únicamente de recordar fórmulas,
-          sino de interpretar datos, elegir procedimientos y llegar a una
-          solución correcta.
-        </p>
-
-        <p>
-          Si llevas tiempo sin estudiar matemáticas, esta puede ser una de las
-          áreas donde más convenga comenzar a practicar con anticipación.
-        </p>
 
         {/* =====================================================
             CÓMO PREPARARSE
@@ -335,7 +400,7 @@ const Page = () => {
 
         <ol>
           <li>
-            <strong>Realiza una prueba diagnóstica.</strong> Úsala para
+            <strong><Link href="/simuladores/exani-iii-diagnostico" className={styles["link"]}>Realiza una prueba diagnóstica gratuita.</Link></strong> Úsala para
             identificar en qué áreas tienes mayores dificultades.
           </li>
 
@@ -367,68 +432,17 @@ const Page = () => {
         </p>
       </div>
 
-      {/* =====================================================
-          CARRUSEL 2
-      ====================================================== */}
-
-      <section className={styles["article-wide-section"]}>
-        <div className={styles["section-heading"]}>
-          <h2>Practica por área</h2>
-
-          <p>
-            Si ya sabes dónde necesitas mejorar, puedes concentrar tu práctica
-            en una sección específica del EXANI III.
-          </p>
-        </div>
-
-        <SimulatorCarousel simulators={simuladoresPorArea} />
-      </section>
-
-      {/* =====================================================
-          PUNTAJE
-      ====================================================== */}
+      {paquetesExani.length > 0 && (
+        <section className={styles["article-wide-section"]}>
+          <div className={styles["section-heading"]}>
+            <h2>Paquetes de simuladores EXANI-III</h2>
+            <p>Reúne simuladores completos y práctica por área en una sola compra, según el paquete que elijas.</p>
+          </div>
+          <SimulatorCarousel simulators={paquetesExani} />
+        </section>
+      )}
 
       <div className={styles["blog-container"]}>
-        <h2>¿Qué puntaje necesitas en el EXANI III?</h2>
-
-        <p>
-          No existe un único puntaje de aprobación válido para todos los
-          aspirantes. El resultado requerido depende de la{" "}
-          <strong>institución y del programa de posgrado</strong> al que deseas
-          ingresar.
-        </p>
-
-        <p>
-          Algunas universidades utilizan el EXANI III como requisito, mientras
-          que otras combinan el resultado con entrevistas, promedio académico,
-          proyectos de investigación, cursos propedéuticos u otros criterios de
-          selección.
-        </p>
-
-        <p>
-          Por esta razón, además de prepararte para obtener el mejor resultado
-          posible, debes revisar los requisitos específicos de la convocatoria
-          del posgrado al que quieres ingresar.
-        </p>
-
-        {/* =====================================================
-            2026 - 2027
-        ====================================================== */}
-
-        <h2>EXANI III 2026 y 2027</h2>
-
-        <p>
-          Las instituciones pueden aplicar el EXANI III en diferentes periodos
-          y algunas manejan procesos de admisión propios. Si planeas presentar
-          el examen durante 2026 o 2027, revisa con anticipación las fechas y
-          requisitos establecidos por el posgrado de tu interés.
-        </p>
-
-        <p>
-          Simulandum mantendrá sus simuladores y este contenido actualizados
-          conforme cambie la estructura o información relevante del examen.
-        </p>
-
         {/* =====================================================
             FAQ
         ====================================================== */}
@@ -496,26 +510,9 @@ const Page = () => {
           </details>
         </div>
 
-        {/* =====================================================
-            CIERRE
-        ====================================================== */}
-
-        <h2>Empieza a practicar para el EXANI III</h2>
-
-        <p>
-          La mejor preparación comienza por saber dónde estás. Realiza un
-          diagnóstico, identifica las áreas que necesitas reforzar y utiliza
-          simuladores para medir tu progreso antes de presentar el{" "}
-          <strong>EXANI III</strong>.
-        </p>
-
-        <p>
-          <Link href="/simuladores" className={styles["link"]}>
-            Ver simuladores EXANI III disponibles en Simulandum
-          </Link>
-          .
-        </p>
       </div>
+
+ 
 
       <Footer />
     </>

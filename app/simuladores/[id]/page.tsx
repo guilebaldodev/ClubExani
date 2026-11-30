@@ -1,24 +1,68 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import SimulatorPageClient from "./SimulatorPageClient";
-import { Simulador } from "@/types";
+import { notFound, permanentRedirect } from "next/navigation";
+import { cache } from "react";
+import mongoose from "mongoose";
+
+import { connectDB } from "@/app/utils/mongoose";
+import Simulador from "@/models/Simulador";
+import Guia from "@/models/Guia";
+
+import Header from "@/app/ui/landingPage/LandingHeader";
+import Footer from "@/app/ui/landingPage/Footer";
+
+import SimuladorDetalle, {
+  type SimuladorDetalleData,
+} from "@/app/panel-de-control/simuladores/SimuladorDetalle";
 
 const SITE_URL = "https://www.simulandum.com";
 
-async function getSimulador(id: string): Promise<Simulador | null> {
-  const res = await fetch(`${SITE_URL}/api/simuladores/${id}`, {
-    cache: "no-store",
-  });
+export const dynamic = "force-dynamic";
 
-  if (!res.ok) return null;
-  return res.json();
-}
+type PageProps = {
+  params: Promise<{ id: string }>;
+};
+
+const getSimulador = cache(
+  async (id: string): Promise<SimuladorDetalleData | null> => {
+    await connectDB();
+
+    let simulador = await Simulador.findOne({
+      slug: id,
+      activo: true,
+    }).lean();
+
+    // Compatibilidad con enlaces anteriores que utilizan el ID.
+    if (!simulador && mongoose.isValidObjectId(id)) {
+      simulador = await Simulador.findOne({
+        _id: id,
+        activo: true,
+      }).lean();
+    }
+
+    if (!simulador) return null;
+
+    const guias = simulador.mostrar_guias
+      ? await Guia.find({
+          simuladores: simulador._id,
+          activo: true,
+        })
+          .select("_id titulo slug imagen paginas")
+          .sort({ createdAt: -1 })
+          .lean()
+      : [];
+
+    return JSON.parse(
+      JSON.stringify({
+        ...simulador,
+        guias,
+      })
+    ) as SimuladorDetalleData;
+  }
+);
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+}: PageProps): Promise<Metadata> {
   const { id } = await params;
 
   const simulador = await getSimulador(id);
@@ -26,40 +70,78 @@ export async function generateMetadata({
   if (!simulador) {
     return {
       title: "Simulador no disponible | Simulandum",
-      description: "El simulador no existe o no está disponible.",
+      description:
+        "El simulador no existe o no está disponible.",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
-  const title = simulador.titulo || "Simulador | Simulandum";
+  const title = simulador.titulo;
+
   const description =
-    simulador.descripcion_corta ||
-    `Simulador para ${simulador.examen} con ${simulador.totalPreguntas} preguntas.`;
+    `Prepárate para ${simulador.examen} con este simulador en línea de ${simulador.totalPreguntas ?? 0} reactivos.`;
+
+  const canonical =
+    `${SITE_URL}/simuladores/${simulador.slug}`;
 
   return {
     title,
     description,
+
     alternates: {
-      canonical: `${SITE_URL}/simuladores/${simulador._id}`,
+      canonical,
     },
+
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}/simuladores/${simulador._id}`,
-      images: simulador.imagen ? [simulador.imagen] : ["/og.png"],
+      url: canonical,
+      siteName: "Simulandum",
+      type: "website",
+      images: simulador.imagen
+        ? [simulador.imagen]
+        : ["/og.png"],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: simulador.imagen
+        ? [simulador.imagen]
+        : ["/og.png"],
     },
   };
 }
 
 export default async function Page({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps) {
   const { id } = await params;
 
   const simulador = await getSimulador(id);
 
-  if (!simulador) notFound();
+  if (!simulador) {
+    notFound();
+  }
 
-  return <SimulatorPageClient simulador={simulador} />;
+  // Redirigir los enlaces antiguos a la URL definitiva.
+  if (simulador.slug && id !== simulador.slug) {
+    permanentRedirect(
+      `/simuladores/${simulador.slug}`
+    );
+  }
+
+  return (
+    <>
+      <Header />
+
+      <SimuladorDetalle simulador={simulador} />
+
+      <Footer />
+    </>
+  );
 }
