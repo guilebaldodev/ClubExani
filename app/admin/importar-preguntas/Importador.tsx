@@ -2,12 +2,17 @@
 
 import { useState } from "react"
 import { guardar } from "./guardar"
-import { validar, limite, type Destino } from "./validar"
+import Reactivo from "@/app/ui/course/Reactivo"
+import MathQuestion from "@/app/ui/shared/RenderHtml"
+import styles from "@/app/plataforma/simulador/simulator.module.css"
+import ui from "./importador.module.css"
+import { formato, validar, limite, type Destino } from "./validar"
 
-const boton = "rounded-lg border px-4 py-2 disabled:opacity-40"
 export default function Importador({ destinos }: { destinos: Destino[] }) {
   const [id, elegir] = useState("")
-  const [raw, archivo] = useState("")
+  const [seleccion, marcar] = useState<number>()
+  const [opciones, cambiar] = useState(3)
+  const [anterior, recordar] = useState<{ item: typeof lista[number]; indice: number }>()
   const [lista, cargar] = useState<ReturnType<typeof validar>>([])
   const [i, ir] = useState(0)
   const [mensaje, avisar] = useState("")
@@ -16,7 +21,7 @@ export default function Importador({ destinos }: { destinos: Destino[] }) {
   const p = lista[i]
 
   function limpiar() {
-    archivo(""); cargar([]); ir(0); avisar("")
+    cargar([]); ir(0); avisar(""); recordar(undefined); marcar(undefined)
   }
 
   async function leer(file: File) {
@@ -27,16 +32,38 @@ export default function Importador({ destinos }: { destinos: Destino[] }) {
       if (file.size > limite) throw Error("El archivo supera los 500 KB.")
       const contenido = await file.text()
       cargar(validar(contenido, s.areas))
-      archivo(contenido)
+
     } catch (e) { avisar((e as Error).message) }
     finally { esperar(false) }
+  }
+
+  function navegar(indice: number) {
+    ir(indice)
+    marcar(undefined)
+    avisar("")
+  }
+
+  function quitar() {
+    if (!p || ocupado) return
+    recordar({ item: p, indice: i })
+    cargar(lista.filter((_, indice) => indice !== i))
+    navegar(Math.max(0, Math.min(i, lista.length - 2)))
+  }
+
+  function deshacer() {
+    if (!anterior) return
+    const copia = lista.slice()
+    copia.splice(anterior.indice, 0, anterior.item)
+    cargar(copia)
+    navegar(anterior.indice)
+    recordar(undefined)
   }
 
   async function enviar() {
     if (!s || ocupado || !confirm("¿Agregar " + lista.length + " reactivos a " + s.titulo + "?")) return
     esperar(true)
     try {
-      const r = await guardar(id, s.cantidad, raw)
+      const r = await guardar(id, s.cantidad, JSON.stringify(lista))
       if (r.error) return avisar(r.error)
       limpiar(); elegir("")
       avisar(s.titulo + ": se agregaron " + lista.length + " reactivos. Total: " + r.total)
@@ -44,41 +71,72 @@ export default function Importador({ destinos }: { destinos: Destino[] }) {
     finally { esperar(false) }
   }
 
-  return <main className="mx-auto max-w-3xl space-y-5 px-5 py-12 text-slate-900">
-    <h1 className="text-3xl font-bold">Importar preguntas</h1>
-    <label className="block">Simulador de destino
-      <select className="mt-2 w-full rounded-lg border p-3" disabled={ocupado} value={id}
-        onChange={e => { limpiar(); elegir(e.target.value) }}>
-        <option value="">Selecciona un simulador</option>
-        {destinos.map(d => <option key={d.id} value={d.id}>{d.examen} · {d.titulo} ({d.cantidad})</option>)}
-      </select>
-    </label>
-    {s && <>
-      <p>Áreas válidas: {s.areas.join(", ")}</p>
-      <a className="text-blue-700 underline" download="preguntas.json" href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify([{
-        pregunta: "", area: s.areas[0], origen: "IA",
-        respuestas: [true,false,false].map(esCorrecta => ({ texto: "", esCorrecta, explicacion: "" }))
-      }], null, 2))}>Descargar plantilla JSON</a>
-      <p>Usa texto sin HTML. Repite el objeto para cada pregunta. Usa IA o Examen como origen y marca una sola respuesta correcta por pregunta.</p>
-      <label className="block">Archivo JSON (hasta 500 KB)
-        <input className="block py-2" type="file" key={id} disabled={ocupado} accept=".json"
-          onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void leer(f) }} />
-      </label>
-    </>}
-    <p role="status">{ocupado ? "Procesando…" : mensaje}</p>
-    {s && p && <section className="space-y-4 rounded-xl border p-5">
-      <p className="font-semibold">{s.cantidad} actuales + {lista.length} nuevos = {s.cantidad + lista.length} reactivos</p>
-      <p>{i+1} de {lista.length} · {p.area} · {p.origen}</p>
-      <h2 className="whitespace-pre-wrap break-words text-lg">{p.pregunta}</h2>
-      {p.respuestas.map((r,j) => <div key={j} className={"whitespace-pre-wrap break-words rounded-lg p-3 " + (r.esCorrecta ? "bg-green-100" : "bg-slate-100")}>
-        <strong>{j+1}. {r.texto} {r.esCorrecta && "✓ Correcta"}</strong>
-        <p>{r.explicacion}</p>
-      </div>)}
-      <div className="flex flex-wrap gap-3">
-        <button className={boton} disabled={!i || ocupado} onClick={() => ir(i-1)}>Anterior</button>
-        <button className={boton} disabled={i+1 === lista.length || ocupado} onClick={() => ir(i+1)}>Siguiente</button>
-        <button className={boton+" bg-blue-700 text-white"} disabled={ocupado} onClick={enviar}>Importar {lista.length} reactivos</button>
+  const vista = p && formato(p)
+  const plantilla = [{
+    pregunta: "", imagen: "", area: s?.areas[0], origen: "IA",
+    respuestas: Array.from({ length: opciones }, (_, j) => ({
+      texto: "", imagen: "", esCorrecta: j === 0, explicacion: "", imagenExplicacion: ""
+    }))
+  }]
+
+  return <main className={ui.pagina}>
+    <div className={styles.simulator}>
+      <h1>Importar preguntas</h1>
+      <div className={ui.barra}>
+        <label>Simulador de destino
+          <select disabled={ocupado} value={id} onChange={e => { limpiar(); elegir(e.target.value) }}>
+            <option value="">Selecciona un simulador</option>
+            {destinos.map(d => <option key={d.id} value={d.id}>{d.examen} · {d.titulo} ({d.cantidad})</option>)}
+          </select>
+        </label>
+        {s && <label>Opciones por plantilla
+          <select value={opciones} onChange={e => cambiar(Number(e.target.value))}>
+            {[3,4,5].map(n => <option key={n}>{n}</option>)}
+          </select>
+        </label>}
       </div>
-    </section>}
+      {s && <>
+        <div className={ui.barra}>
+          <a download="preguntas.json" href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(plantilla, null, 2))}>Descargar plantilla JSON</a>
+          <label>Archivo JSON (500 KB máximo)
+            <input type="file" key={id} disabled={ocupado} accept=".json"
+              onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void leer(f) }} />
+          </label>
+        </div>
+        <details>
+          <summary>Formato, imágenes y fórmulas</summary>
+          <p>Áreas: {s.areas.join(", ")}. Origen: IA o Examen. Usa de 3 a 5 opciones y una sola correcta.</p>
+          <p>En imagen e imagenExplicacion coloca una URL HTTPS o una ruta del sitio. Deja el campo vacío si no aplica. Una opción puede llevar solo imagen.</p>
+          <p>Escribe $x^2$ en línea o $$x^2$$ en bloque. En JSON duplica las barras de LaTeX, por ejemplo <code>{String.raw`$\\frac{1}{2}$`}</code>.</p>
+        </details>
+        <div className={ui.barra}>
+          <strong>{s.cantidad} actuales + {lista.length} nuevos = {s.cantidad + lista.length} reactivos</strong>
+          {anterior && <button disabled={ocupado} onClick={deshacer}>Deshacer eliminación</button>}
+        </div>
+      </>}
+      <p role="status">{ocupado ? "Procesando…" : mensaje}</p>
+      {s && p && vista && <section key={JSON.stringify([i,p.pregunta,p.imagen])}>
+        <div className={styles["simulator-titles"]}>
+          <div className={styles["simulator-header"]}>
+            <h3>{s.titulo}</h3><p>Pregunta {i+1} de {lista.length}</p>
+          </div>
+        </div>
+        <Reactivo {...vista} seleccion={seleccion} elegir={j => marcar(j)} />
+        <details>
+          <summary>Ver respuesta correcta y explicaciones</summary>
+          <p>{p.area} · {p.origen}</p>
+          {vista.respuestas.map((r,j) => <div key={j}>
+            <strong>{String.fromCharCode(65+j)} {r.esCorrecta && "· Correcta"}</strong>
+            <MathQuestion html={r.explicacion} />
+          </div>)}
+        </details>
+        <div className={ui.barra}>
+          <button disabled={!i || ocupado} onClick={() => navegar(i-1)}>Anterior</button>
+          <button disabled={i+1 === lista.length || ocupado} onClick={() => navegar(i+1)}>Siguiente</button>
+          <button className={ui.quitar} disabled={ocupado} onClick={quitar}>Quitar del lote</button>
+          <button className={ui.guardar} disabled={ocupado} onClick={enviar}>Importar {lista.length} reactivos</button>
+        </div>
+      </section>}
+    </div>
   </main>
 }

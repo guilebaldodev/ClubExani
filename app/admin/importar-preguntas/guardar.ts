@@ -5,11 +5,7 @@ import { revalidatePath } from "next/cache"
 import Pregunta from "@/models/Pregunta"
 import Simulador from "@/models/Simulador"
 import { areas, esAdmin } from "./datos"
-import { clave, validar } from "./validar"
-
-function html(s: string) {
-  return "<p>" + s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\r?\n/g,"<br>") + "</p>"
-}
+import { clave, validar, formato } from "./validar"
 
 class Conflicto extends Error {}
 
@@ -24,14 +20,11 @@ export async function guardar(id: string, cantidad: number, raw: string) {
       const actuales = await Pregunta.find({ simuladores: s._id }, "contenidoHTML").session(session)
       if (actuales.length !== cantidad) throw new Conflicto("El total cambió. Recarga y revisa el lote.")
       const existentes = new Set(actuales.map(p => clave(p.contenidoHTML)))
-      const repetido = lote.findIndex(p => existentes.has(clave(p.pregunta)))
+      const repetido = lote.findIndex(p => existentes.has(clave(formato(p).contenidoHTML)))
       if (repetido >= 0) throw new Conflicto("El reactivo " + (repetido+1) + " ya existe en este simulador.")
       await Pregunta.insertMany(lote.map(p => ({
         examen: s.examen, area: p.area, simuladores: [s._id], origen: p.origen,
-        contenidoHTML: html(p.pregunta), resumen: p.pregunta.slice(0,120),
-        respuestas: p.respuestas.map(r => ({
-          html: html(r.texto), esCorrecta: r.esCorrecta, explicacion: html(r.explicacion)
-        }))
+        resumen: p.pregunta.slice(0,120), ...formato(p)
       })), { session, ordered: true })
       const n = actuales.length + lote.length
       await Simulador.updateOne({ _id: s._id }, { $set: { totalPreguntas: n } }, { session })

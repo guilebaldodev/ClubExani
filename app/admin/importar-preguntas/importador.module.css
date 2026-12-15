@@ -1,0 +1,15 @@
+.pagina { background:white; color:#182942; min-height:100vh; padding:2rem 0 4rem }
+.pagina h1 { font-size:1.7rem; margin-bottom:1.5rem }
+.barra { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin:1.25rem 0 }
+.barra label { flex:1 1 auto; min-width:0; font-size:.9rem }
+.barra select,.barra input { display:block; width:100%; margin-top:.4rem }
+.barra select,.barra button { background:white; border:1px solid #adbed3; border-radius:8px; padding:.7rem; cursor:pointer; color:#18487d }
+.barra a { color:#0056d2; text-decoration:underline }
+.barra button:disabled { opacity:.45; cursor:default }
+.barra .quitar { color:#ae2938; margin-left:auto }
+.barra .guardar { background:#0056d2; color:white }
+.pagina details { background:#f3f7fc; padding:1rem; border-radius:10px; margin-top:1rem; line-height:1.6 }
+.pagina summary { cursor:pointer; font-weight:600 }
+.pagina details img { max-width:min(100%,360px) }
+.pagina details > div { margin-top:.75rem }
+.pagina [role=status] { color:#304d78; overflow-wrap:anywhere }
