@@ -246,6 +246,8 @@ const QuestionsPage = () => {
               <Image src="/admin/filters.png" alt="Filtros" width={20} height={20} />
               Filtros
             </button> */}
+              <Link href="/panel-de-control/preguntas/json/importar" style={{ color: "#0056d2", fontWeight: 600, padding: "10px" }}>Importar JSON</Link>
+              <Link href="/panel-de-control/preguntas/json/exportar" style={{ color: "#0056d2", fontWeight: 600, padding: "10px" }}>Exportar JSON</Link>
               <Link href={"/panel-de-control/crear-pregunta"}>
                 <button>
                   <Image

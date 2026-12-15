@@ -1,0 +1,22 @@
+[
+  {
+    "pregunta": "Si $2x+4=14$, ¿cuánto vale $x$?",
+    "area": "Pensamiento matemático",
+    "origen": "IA",
+    "respuestas": [
+      {"texto":"4","esCorrecta":false,"explicacion":"Al sustituir se obtiene 12."},
+      {"texto":"5","esCorrecta":true,"explicacion":"$x=\\frac{14-4}{2}=5$."},
+      {"texto":"7","esCorrecta":false,"explicacion":"Falta restar 4 antes de dividir."}
+    ]
+  },
+  {
+    "pregunta": "¿Cuál es el área de un cuadrado de lado $3$ cm?",
+    "area": "Pensamiento matemático",
+    "origen": "IA",
+    "respuestas": [
+      {"texto":"$9$ cm²","esCorrecta":true,"explicacion":"El área es $3^2=9$ cm²."},
+      {"texto":"$12$ cm²","esCorrecta":false,"explicacion":"12 es el valor del perímetro en centímetros."},
+      {"texto":"$6$ cm²","esCorrecta":false,"explicacion":"Se duplicó el lado en lugar de elevarlo al cuadrado."}
+    ]
+  }
+]

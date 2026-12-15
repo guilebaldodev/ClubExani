@@ -1,0 +1,34 @@
+.pagina { color:#182942; padding:1rem 1rem 2rem; min-width:0 }
+.pagina h1 { font-size:20px; color:#000; margin-bottom:1rem }
+.barra { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin:1.25rem 0 }
+.barra label { flex:1 1 auto; min-width:0; font-size:.9rem }
+.barra select,.barra input { display:block; width:100%; margin-top:.4rem }
+.barra select,.barra button { background:white; border:1px solid #adbed3; border-radius:8px; padding:.7rem; cursor:pointer; color:#18487d }
+.barra a { color:#0056d2; text-decoration:underline }
+.barra button:disabled { opacity:.45; cursor:default }
+.barra .quitar { color:#ae2938; margin-left:auto }
+.barra .guardar { background:#0056d2; color:white }
+.pagina details { background:#f3f7fc; padding:1rem; border-radius:10px; margin-top:1rem; line-height:1.6 }
+.pagina summary { cursor:pointer; font-weight:600 }
+.pagina details img { max-width:min(100%,360px) }
+.pagina details > div { margin-top:.75rem }
+.pagina [role=status] { color:#304d78; overflow-wrap:anywhere }
+.tarjeta { background:white; border-radius:6px; padding:1rem; overflow-wrap:anywhere }
+.tarjeta h2 { font-size:1.1rem; margin-bottom:.5rem }
+.tabs { display:flex; flex-wrap:wrap; gap:.5rem; border-bottom:1px solid #dae2ec; margin-bottom:1rem }
+.tabs a { padding:.6rem .8rem; color:#39465f; text-decoration:none; border-bottom:3px solid transparent }
+.tabs a[aria-current] { color:#0056d2; border-color:#0056d2; font-weight:600 }
+.barra select,.barra input { box-sizing:border-box; max-width:100%; font:inherit }
+@media(max-width:650px) {
+  .pagina { padding:.6rem }
+  .tabs { gap:0 }
+  .tabs a { font-size:.85rem; padding:.45rem }
+  .barra label { flex-basis:100% }
+}
+
+.explicaciones { margin-top:1rem; background:#f3f7fc; border-radius:10px; padding:1rem; line-height:1.55 }
+.explicaciones h3 { font-size:1rem }
+.explicaciones > p { font-size:.88rem; color:#475569 }
+.explicaciones > div { margin-top:.6rem; padding:.6rem .85rem; border-left:3px solid #cbd5e1; overflow-x:auto }
+.explicaciones > .correcta { background:#e3f8ec; border-color:#168052; color:#105038 }
+.explicaciones img { max-width:min(100%,360px) }

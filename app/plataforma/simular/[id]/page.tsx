@@ -8,10 +8,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Simulador as SimuladorType } from "@/types";
-import { Pregunta as PreguntaType, Respuesta } from "@/types/pregunta";
+import { Pregunta as PreguntaType } from "@/types/pregunta";
 import { Usuarios } from "@/types/usuarios";
 import { toast } from "react-toastify";
-import MathQuestion from "@/app/ui/shared/RenderHtml";
+import Reactivo from "@/app/ui/course/Reactivo";
 
 import styles from "@/app/plataforma/simulador/simulator.module.css";
 import Image from "next/image";
@@ -66,14 +66,6 @@ const Page = () => {
   const [playCorrect] = useSound("/sounds/Win.wav", { volume: 0.7 });
 
   const router = useRouter();
-
-  const letters = {
-    0: "A",
-    1: "B",
-    2: "C",
-    3: "D",
-    4: "E",
-  };
 
   const { id } = useParams<{ id: string }>();
 
@@ -209,7 +201,7 @@ const Page = () => {
           );
 
           setExplanationString(
-            currentQuestion.respuestas[current?.selectedAnswer].explicacion
+            currentQuestion.respuestas[current?.selectedAnswer ?? -1]?.explicacion ?? ""
           );
 
           // logica de los sonidos
@@ -232,6 +224,7 @@ const Page = () => {
   };
 
   const handleFinishExam = async () => {
+    if (!simulator) return;
     setComplete(true);
 
     try {
@@ -276,11 +269,11 @@ const Page = () => {
           titulo: simulator?.titulo,
           imagen: simulator?.imagen,
         },
-        solvedQuestions:normalizeSolvedQuestions(),
+        solvedQuestions: json.progreso.solvedQuestions ?? normalizeSolvedQuestions(),
         score,
         totalScore,
         time: totalTime - timeLeft,
-        createdAt : new Date()
+        createdAt: json.progreso.createdAt ?? new Date().toISOString()
       };
 
       const newStats = {
@@ -420,42 +413,14 @@ const Page = () => {
                 </div>
               </div>
 
-              <div className={styles["simulator-question"]}>
-                <div  className={styles["simulator-content"]}>
-                  <MathQuestion
-                    html={data?.questions[currentIndex].contenidoHTML}
-                  ></MathQuestion>
-                </div>
-              </div>
-              <div className={styles["simulator-answers"]}>
-                {questions &&
-                  questions[currentIndex]?.respuestas.map(
-                    (answer: Respuesta, index) => (
-                      <div
-                        onClick={() => {
-                          selectAnswer(
-                            questions[currentIndex]._id,
-                            index,
-                            answer.esCorrecta
-                          );
-                        }}
-                        className={`${styles["simulator-answer"]} ${
-                          solved?.selectedAnswer === index
-                            ? styles["selected"]
-                            : ""
-                        }`}
-                        key={index}
-                      >
-                        <div className={`${styles["simulator-answer-option"]}`}>
-                          {letters[index]}
-                        </div>
-                        <div className={styles["simulator-answer-content"]}>
-                          <MathQuestion html={answer.html}></MathQuestion>
-                        </div>
-                      </div>
-                    )
-                  )}
-              </div>
+              {questions[currentIndex] && (
+                <Reactivo
+                  contenidoHTML={data?.questions[currentIndex]?.contenidoHTML ?? questions[currentIndex].contenidoHTML}
+                  respuestas={questions[currentIndex].respuestas}
+                  seleccion={solved?.selectedAnswer}
+                  elegir={(index, correcta) => selectAnswer(questions[currentIndex]._id, index, correcta)}
+                />
+              )}
             </div>
 
             <div className={styles["simulator-buttons-actions"]}>
