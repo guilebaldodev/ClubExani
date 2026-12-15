@@ -13,6 +13,11 @@ function Productos({ items, ruta }: { items: Producto[]; ruta: string }) {
   return <div className={`${styles["product-grid"]} ${ruta === "paquetes" ? styles["package-grid"] : ""}`}>{items.map(p => {
     const descuento = typeof p.precio_descuento === "number" && p.precio_descuento >= 0 && p.precio_descuento < p.precio;
     return <Link key={p._id} href={`/${ruta}/${p.slug || p._id}`} className={`${styles["product-card"]} ${ruta === "guias" ? styles["guide-card"] : styles["sim-card"]}`}>
+      {descuento && (
+        <span className={styles.descuento}>
+          -{Math.round((1 - p.precio_descuento! / p.precio) * 100)}%
+        </span>
+      )}
       <img src={p.imagen} alt={p.titulo} loading="lazy" />
       <div className={styles["product-info"]}><h3>{p.titulo}</h3><div className={styles["product-price"]}>{descuento && <del>${p.precio}</del>} <strong>${descuento ? p.precio_descuento : p.precio}</strong> <small>MXN</small></div><span className={styles["product-button"]}>Ver detalles</span></div>
     </Link>;
@@ -61,7 +66,7 @@ const LandingPage = () => {
               <h1>Prepárate para tu examen
                 <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span></span>
               </h1>
-              <p>Practica con simuladores en línea para el EXANI-III y el ACREDITA-BACH NEM. Explora nuestras guías de estudio.</p>
+              <p>Estudia con guías por área, practica con simuladores en línea y descubre qué temas necesitas reforzar.</p>
               <div className={styles["landing-hero-buttons"]}>
                 <Link href="/guias" className={styles.primary}>Ver guías</Link>
                 <Link href="/simuladores" className={styles.secondary}>Ver simuladores</Link>
