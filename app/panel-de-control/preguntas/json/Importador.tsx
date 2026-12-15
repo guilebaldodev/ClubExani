@@ -138,14 +138,14 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
           </div>
         </div>
         <Reactivo {...vista} seleccion={seleccion} elegir={j => marcar(j)} />
-        <details>
-          <summary>Ver respuesta correcta y explicaciones</summary>
+        <div className={ui.explicaciones}>
+          <h3>Respuesta correcta y explicaciones</h3>
           <p>{p.area} · {p.origen}</p>
-          {vista.respuestas.map((r,j) => <div key={j}>
+          {vista.respuestas.map((r,j) => <div key={j} className={r.esCorrecta ? ui.correcta : undefined}>
             <strong>{String.fromCharCode(65+j)} {r.esCorrecta && "· Correcta"}</strong>
             <MathQuestion html={r.explicacion} />
           </div>)}
-        </details>
+        </div>
         <div className={ui.barra}>
           <button disabled={!i || ocupado} onClick={() => navegar(i-1)}>Anterior</button>
           <button disabled={i+1 === lista.length || ocupado} onClick={() => navegar(i+1)}>Siguiente</button>

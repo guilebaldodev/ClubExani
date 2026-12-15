@@ -25,3 +25,10 @@
   .tabs a { font-size:.85rem; padding:.45rem }
   .barra label { flex-basis:100% }
 }
+
+.explicaciones { margin-top:1rem; background:#f3f7fc; border-radius:10px; padding:1rem; line-height:1.55 }
+.explicaciones h3 { font-size:1rem }
+.explicaciones > p { font-size:.88rem; color:#475569 }
+.explicaciones > div { margin-top:.6rem; padding:.6rem .85rem; border-left:3px solid #cbd5e1; overflow-x:auto }
+.explicaciones > .correcta { background:#e3f8ec; border-color:#168052; color:#105038 }
+.explicaciones img { max-width:min(100%,360px) }

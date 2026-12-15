@@ -61,7 +61,7 @@ const LandingPage = () => {
               <h1>Prepárate para tu examen
                 <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span></span>
               </h1>
-              <p>Guías de estudio y simuladores en línea para reforzar tus conocimientos y prepararte para tu próximo examen.</p>
+              <p>Practica con simuladores en línea para el EXANI-III y el ACREDITA-BACH NEM. Explora nuestras guías de estudio.</p>
               <div className={styles["landing-hero-buttons"]}>
                 <Link href="/guias" className={styles.primary}>Ver guías</Link>
                 <Link href="/simuladores" className={styles.secondary}>Ver simuladores</Link>
@@ -155,7 +155,7 @@ const LandingPage = () => {
               </div>
 
               {[
-                { nombre: "COLBACH", imagen: "/landing/colbach.png", descripcion: "Preparación para el examen de certificación del Colegio de Bachilleres." },
+                { nombre: "COLBACH", imagen: "/landing/colbach.png", descripcion: "Con EXACER del Colegio de Bachilleres puedes acreditar la preparatoria mediante siete evaluaciones parciales." },
                 { nombre: "CSCA", imagen: "/landing/csca.png", descripcion: "Preparación para el examen de ingreso a licenciaturas en China dirigido a estudiantes internacionales." },
               ].map(examen => (
                 <div key={examen.nombre} className={styles["examen-option"]}>
