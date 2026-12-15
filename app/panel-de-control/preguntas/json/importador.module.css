@@ -18,7 +18,6 @@
 .tabs { display:flex; flex-wrap:wrap; gap:.5rem; border-bottom:1px solid #dae2ec; margin-bottom:1rem }
 .tabs a { padding:.6rem .8rem; color:#39465f; text-decoration:none; border-bottom:3px solid transparent }
 .tabs a[aria-current] { color:#0056d2; border-color:#0056d2; font-weight:600 }
-.barra a.guardar { border-radius:8px; padding:.7rem; text-decoration:none }
 .barra select,.barra input { box-sizing:border-box; max-width:100%; font:inherit }
 @media(max-width:650px) {
   .pagina { padding:.6rem }

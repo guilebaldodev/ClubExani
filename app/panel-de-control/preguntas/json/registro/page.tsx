@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation"
+
 export default function Page() {
-  return <h1>Registro masivo</h1>
+  redirect("/panel-de-control/preguntas/json/importar")
 }

@@ -409,7 +409,6 @@ const SideBar = ({ toggleSideBar, isSideBarActive }: AdminHeaderProps) => {
                 {[
                   ["asignacion", "Asignar preguntas"],
                   ["preguntas/json/importar", "Importar preguntas"],
-                  ["preguntas/json/registro", "Registro masivo"],
                   ["preguntas/json/exportar", "Exportar preguntas"],
                 ].map(([ruta, titulo]) => {
                   const href = "/panel-de-control/" + ruta;

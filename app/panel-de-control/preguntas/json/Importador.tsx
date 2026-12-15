@@ -14,7 +14,6 @@ import { formato, validar, limite, type Destino } from "./validar"
 export default function Importador({ destinos, children }: { destinos: Destino[]; children: React.ReactNode }) {
   const pathname = usePathname()
   const base = "/panel-de-control/preguntas/json/"
-  const registro = pathname === base + "registro"
   const exportando = pathname === base + "exportar"
   const [id, elegir] = useState("")
   const [seleccion, marcar] = useState<number>()
@@ -67,13 +66,15 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
   }
 
   async function enviar() {
-    if (!s || ocupado || !confirm("¿Agregar " + lista.length + " reactivos a " + s.titulo + "?")) return
+    if (!s || ocupado || !lista.length) return
+    const cantidad = lista.length === 1 ? "1 pregunta" : lista.length + " preguntas"
+    if (!confirm(`¿Registrar ${cantidad} en ${s.examen} · ${s.titulo}? El simulador pasará de ${s.cantidad} a ${s.cantidad + lista.length} preguntas.`)) return
     esperar(true)
     try {
       const r = await guardar(id, s.cantidad, JSON.stringify(lista))
       if (r.error) return avisar(r.error)
       limpiar(); elegir("")
-      avisar(s.titulo + ": se agregaron " + lista.length + " reactivos. Total: " + r.total)
+      avisar(s.titulo + " · Registro completo. Total de preguntas: " + r.total)
     } catch { avisar("No hubo confirmación. Recarga y comprueba el total.") }
     finally { esperar(false) }
   }
@@ -90,18 +91,13 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
     {children}
     <div className={ui.tarjeta}>
       <nav className={ui.tabs} aria-label="Gestión de preguntas">
-        {[["importar","Importar preguntas"],["registro","Registro masivo"],["exportar","Exportar preguntas"]].map(([ruta, titulo]) =>
+        {[["importar","Importar preguntas"],["exportar","Exportar preguntas"]].map(([ruta, titulo]) =>
           <Link key={ruta} href={base+ruta} aria-current={pathname === base+ruta ? "page" : undefined}>
-            {titulo}{ruta === "registro" && lista.length > 0 ? " ("+lista.length+")" : ""}
+            {titulo}{ruta === "importar" && lista.length > 0 ? " ("+lista.length+")" : ""}
           </Link>)}
       </nav>
       {exportando ? <Exportar destinos={destinos} /> : <>
-      {registro && s && lista.length > 0 ? <>
-        <h2>{s.examen} · {s.titulo}</h2>
-        <p>Solo se guardarán los reactivos que quedan en el lote. Revisa el destino y confirma el registro.</p>
-        <Link href={base+"importar"}>Volver a la vista previa</Link>
-      </> : <>
-      <p>{registro ? "No hay un lote pendiente. Puedes cargarlo aquí y revisarlo antes de confirmar." : "Selecciona un simulador y carga un archivo JSON para revisar las preguntas antes de guardarlas."}</p>
+      <p>Selecciona el simulador y carga el JSON. Puedes registrar todas las preguntas o quitar las que no quieras incluir.</p>
       <div className={ui.barra}>
         <label>Simulador de destino
           <select disabled={ocupado} value={id} onChange={e => { limpiar(); elegir(e.target.value) }}>
@@ -129,9 +125,6 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
           <p>En imagen e imagenExplicacion coloca una URL HTTPS o una ruta del sitio. Deja el campo vacío si no aplica. Una opción puede llevar solo imagen.</p>
           <p>Escribe $x^2$ en línea o $$x^2$$ en bloque. En JSON duplica las barras de LaTeX, por ejemplo <code>{String.raw`$\\frac{1}{2}$`}</code>.</p>
         </details>
-      </>}
-      </>}
-      {s && <>
         <div className={ui.barra}>
           <strong>{s.cantidad} actuales + {lista.length} nuevos = {s.cantidad + lista.length} reactivos</strong>
           {anterior && <button disabled={ocupado} onClick={deshacer}>Deshacer eliminación</button>}
@@ -157,9 +150,9 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
           <button disabled={!i || ocupado} onClick={() => navegar(i-1)}>Anterior</button>
           <button disabled={i+1 === lista.length || ocupado} onClick={() => navegar(i+1)}>Siguiente</button>
           <button className={ui.quitar} disabled={ocupado} onClick={quitar}>Quitar del lote</button>
-          {registro
-            ? <button className={ui.guardar} disabled={ocupado} onClick={enviar}>Registrar {lista.length} {lista.length === 1 ? "reactivo" : "reactivos"}</button>
-            : <Link className={ui.guardar} href={base+"registro"}>Continuar al registro</Link>}
+          <button className={ui.guardar} disabled={ocupado} onClick={enviar}>
+            Registrar {lista.length} {lista.length === 1 ? "pregunta" : "preguntas"}
+          </button>
         </div>
       </section>}
       </>}
