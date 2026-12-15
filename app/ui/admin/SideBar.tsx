@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link"; // Next.js Link
 import styles from "./SideBar.module.css";
 import Image from "next/image";
@@ -10,9 +11,15 @@ interface AdminHeaderProps {
 }
 
 const SideBar = ({ toggleSideBar, isSideBarActive }: AdminHeaderProps) => {
-  const [activeMenu, setActiveMenu] = useState(null);
+  const pathname = usePathname();
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  useEffect(() => {
+    if (pathname.startsWith("/panel-de-control/preguntas") ||
+        pathname === "/panel-de-control/crear-pregunta" ||
+        pathname === "/panel-de-control/asignacion") setActiveMenu("preguntas");
+  }, [pathname]);
 
-  const toggleMenu = (menu) => {
+  const toggleMenu = (menu: string) => {
     setActiveMenu(activeMenu === menu ? null : menu);
   };
 
@@ -399,6 +406,25 @@ const SideBar = ({ toggleSideBar, isSideBarActive }: AdminHeaderProps) => {
                   />
                   <p>Añadir pregunta</p>
                 </Link>
+                {[
+                  ["asignacion", "Asignar preguntas"],
+                  ["preguntas/json/importar", "Importar preguntas"],
+                  ["preguntas/json/registro", "Registro masivo"],
+                  ["preguntas/json/exportar", "Exportar preguntas"],
+                ].map(([ruta, titulo]) => {
+                  const href = "/panel-de-control/" + ruta;
+                  return (
+                    <Link key={ruta} href={href}
+                      aria-current={pathname === href ? "page" : undefined}
+                      style={pathname === href ? { color: "#0056d2", background: "#edf4ff" } : undefined}
+                      onClick={() => {
+                        if (!isSideBarActive && window.innerWidth < 750) toggleSideBar();
+                      }}>
+                      <Image src="/layout/admin/round-icon.png" alt="" width={12} height={12} />
+                      <p>{titulo}</p>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
@@ -505,3 +531,4 @@ const SideBar = ({ toggleSideBar, isSideBarActive }: AdminHeaderProps) => {
 };
 
 export default SideBar;
+

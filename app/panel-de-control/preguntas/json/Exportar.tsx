@@ -21,7 +21,7 @@ export default function Exportar({ destinos }: { destinos: Destino[] }) {
       const query = new URLSearchParams({ examen })
       if (id) query.set("simulador", id)
       if (area) query.set("area", area)
-      const res = await fetch("/admin/importar-preguntas/exportar?" + query, {cache:"no-store"})
+      const res = await fetch("/panel-de-control/preguntas/json/descarga?" + query, {cache:"no-store"})
       if (!res.ok) {
         avisar(res.headers.get("Content-Type")?.startsWith("text/plain") ? await res.text() : "Error de descarga.")
         return
@@ -42,7 +42,7 @@ export default function Exportar({ destinos }: { destinos: Destino[] }) {
   }
 
   return <section>
-    <h2>Exportar ejemplos</h2>
+    
     <p>Descarga preguntas con respuestas y explicaciones. El banco completo incluye las preguntas sin asignar. La descarga no modifica el examen.</p>
     <div className={ui.barra}>
       <label>Examen

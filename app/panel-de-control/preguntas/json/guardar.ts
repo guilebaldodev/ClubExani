@@ -30,7 +30,8 @@ export async function guardar(id: string, cantidad: number, raw: string) {
       await Simulador.updateOne({ _id: s._id }, { $set: { totalPreguntas: n } }, { session })
       return n
     })
-    revalidatePath("/admin/importar-preguntas")
+    revalidatePath("/panel-de-control/preguntas/json", "layout")
+    revalidatePath("/panel-de-control/preguntas")
     return { total }
   } catch (e) {
     return { error: e instanceof Conflicto ? e.message : "No se pudo confirmar la importación. Revisa el total antes de reintentar." }

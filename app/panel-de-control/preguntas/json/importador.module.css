@@ -1,5 +1,5 @@
-.pagina { background:white; color:#182942; min-height:100vh; padding:2rem 0 4rem }
-.pagina h1 { font-size:1.7rem; margin-bottom:1.5rem }
+.pagina { color:#182942; padding:1rem 1rem 2rem; min-width:0 }
+.pagina h1 { font-size:20px; color:#000; margin-bottom:1rem }
 .barra { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin:1.25rem 0 }
 .barra label { flex:1 1 auto; min-width:0; font-size:.9rem }
 .barra select,.barra input { display:block; width:100%; margin-top:.4rem }
@@ -13,3 +13,16 @@
 .pagina details img { max-width:min(100%,360px) }
 .pagina details > div { margin-top:.75rem }
 .pagina [role=status] { color:#304d78; overflow-wrap:anywhere }
+.tarjeta { background:white; border-radius:6px; padding:1rem; overflow-wrap:anywhere }
+.tarjeta h2 { font-size:1.1rem; margin-bottom:.5rem }
+.tabs { display:flex; flex-wrap:wrap; gap:.5rem; border-bottom:1px solid #dae2ec; margin-bottom:1rem }
+.tabs a { padding:.6rem .8rem; color:#39465f; text-decoration:none; border-bottom:3px solid transparent }
+.tabs a[aria-current] { color:#0056d2; border-color:#0056d2; font-weight:600 }
+.barra a.guardar { border-radius:8px; padding:.7rem; text-decoration:none }
+.barra select,.barra input { box-sizing:border-box; max-width:100%; font:inherit }
+@media(max-width:650px) {
+  .pagina { padding:.6rem }
+  .tabs { gap:0 }
+  .tabs a { font-size:.85rem; padding:.45rem }
+  .barra label { flex-basis:100% }
+}
