@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { guardar } from "./guardar"
+import Exportar from "./Exportar"
 import Reactivo from "@/app/ui/course/Reactivo"
 import MathQuestion from "@/app/ui/shared/RenderHtml"
 import styles from "@/app/plataforma/simulador/simulator.module.css"
@@ -81,7 +82,11 @@ export default function Importador({ destinos }: { destinos: Destino[] }) {
 
   return <main className={ui.pagina}>
     <div className={styles.simulator}>
-      <h1>Importar preguntas</h1>
+      <a href="/panel-de-control/preguntas">← Volver a Preguntas</a>
+      <h1>Preguntas en JSON</h1>
+      <Exportar destinos={destinos} />
+      <hr style={{margin:"2rem 0"}} />
+      <h2>Importar preguntas</h2>
       <div className={ui.barra}>
         <label>Simulador de destino
           <select disabled={ocupado} value={id} onChange={e => { limpiar(); elegir(e.target.value) }}>
