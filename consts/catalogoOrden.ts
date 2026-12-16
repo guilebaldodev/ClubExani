@@ -1,9 +1,25 @@
+export const EXACER_GENERALES = ["exacer-diagnostico", "exacer-simulador-1", "exacer-simulador-2"];
+export const EXACER_AREAS = [
+  "exacer-matematicas",
+  "exacer-humanidades",
+  "exacer-ciencias-experimentales",
+  "exacer-comunicacion",
+  "exacer-ciencias-sociales",
+  "exacer-introduccion-al-trabajo",
+  "exacer-recursos-humanos",
+  "exacer-informatica",
+  "exacer-turismo",
+];
+export const EXACER_PAQUETES = ["paquete-exacer-por-areas", "paquete-integral-exacer"];
+
 export const ORDEN_EXAMENES = [
   "Acredita-Bach",
   "EXANI III",
+  "EXACER",
 ];
 
 export const ORDEN_CATALOGO: Record<string, string[]> = {
+  EXACER: [...EXACER_GENERALES, ...EXACER_AREAS, ...EXACER_PAQUETES],
   "Acredita-Bach": [
     // Diagnóstico
     "acredita-bach-nem-diagnostico",

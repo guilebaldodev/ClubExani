@@ -107,6 +107,12 @@ export default function SimuladoresClient() {
   const [reintento, setReintento] = useState(0);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("examen") === "EXACER") {
+      setExamen("EXACER");
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     setPendientes(2);
     setFallos([]);

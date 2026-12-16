@@ -8,8 +8,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { generalesPrimero, ordenarExamenes } from "./utils/ordenCatalogo";
 
-type Producto = { _id: string; slug?: string; titulo: string; imagen: string; precio: number; precio_descuento?: number | null; tipo?: string; examen: string };
-const destacados = ["paquete-3-simuladores-exani-iii", "paquete-7-simuladores-exani-iii", "paquete-3-simuladores-acredita-bach-nem", "paquete-10-simuladores-acredita-bach-nem"];
+import { EXACER_GENERALES, EXACER_AREAS, EXACER_PAQUETES } from "@/consts/catalogoOrden";
+
+type Producto = { _id: string; totalPreguntas?: number; slug?: string; titulo: string; imagen: string; precio: number; precio_descuento?: number | null; tipo?: string; examen: string };
+const destacados = ["paquete-3-simuladores-exani-iii", "paquete-7-simuladores-exani-iii", "paquete-3-simuladores-acredita-bach-nem", "paquete-10-simuladores-acredita-bach-nem", ...EXACER_PAQUETES];
 
 function Productos({ items, ruta, pista }: { items: Producto[]; ruta: string; pista?: React.Ref<HTMLDivElement> }) {
   return <div ref={pista} className={pista ? styles.pista : `${styles["product-grid"]} ${ruta === "paquetes" ? styles["package-grid"] : ""}`}>{items.map(p => {
@@ -30,7 +32,7 @@ function Carrusel({ items, ruta, examen }: { items: Producto[]; ruta: string; ex
   const pista = useRef<HTMLDivElement>(null);
   const [inicio, setInicio] = useState(true);
   const [fin, setFin] = useState(true);
-  const etiqueta = (ruta === "guias" ? "Guías de " : "Simuladores de ") + examen;
+  const etiqueta = ruta === "paquetes" ? "Paquetes de simuladores" : (ruta === "guias" ? "Guías de " : "Simuladores de ") + examen;
 
   useEffect(() => {
     const fila = pista.current;
@@ -98,6 +100,7 @@ const LandingPage = () => {
     return () => { activo = false; };
   }, []);
   const ordenSimuladores = [
+    ...EXACER_GENERALES, ...EXACER_AREAS,
     "simulador-exani-iii-1", "simulador-exani-iii-2",
     "exani-iii-metodologia-de-la-investigacion", "exani-iii-comprension-lectora", "exani-iii-redaccion-indirecta",
     "acredita-bach-nem-simulador-1-parte-1", "acredita-bach-nem-simulador-1-parte-2",
@@ -111,6 +114,7 @@ const LandingPage = () => {
   const simsDestacados = simuladores
     .filter(p => !p.slug?.endsWith("-diagnostico") && !/^diagn[oó]stico$/i.test(p.tipo ?? ""))
     .sort((a, b) => posicion(a) - posicion(b));
+  const simsExacer = simuladores.filter(p => p.examen === "EXACER");
   const guiasDestacadas = [...guias].reverse().sort(generalesPrimero);
   const paquetesDestacados = ordenar(paquetes, destacados);
   return (
@@ -233,7 +237,19 @@ const LandingPage = () => {
                   </div>
                   <div className={styles["examen-info"]}>
                     <div><h3>{examen.nombre}</h3><p>{examen.descripcion}</p></div>
-                    <div><span className={`${styles["examen-boton"]} ${styles["grey"]} ${styles["future-label"]}`}>Próximamente</span></div>
+                    {examen.nombre === "EXACER" ? (
+                      <div>
+                        {simsExacer.length > 0 && (
+                          <div className={styles["examen-meta"]}>
+                            <span>{simsExacer.length} simuladores</span> | <span>{simsExacer.reduce((sum, p) => sum + (p.totalPreguntas ?? 0), 0)} reactivos</span>
+                          </div>
+                        )}
+                        <div className={styles["exam-actions"]}>
+                          <Link href="/guias?examen=EXACER" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
+                          <Link href="/simuladores?examen=EXACER" className={styles["examen-boton"]}>Ver simuladores</Link>
+                        </div>
+                      </div>
+                    ) : (<div><span className={`${styles["examen-boton"]} ${styles["grey"]} ${styles["future-label"]}`}>Próximamente</span></div>)}
                   </div>
                 </div>
               ))}
@@ -247,7 +263,7 @@ const LandingPage = () => {
           </section>
           <section className={styles["diagnostic-strip"]}>
             <div><h2>Comienza con un diagnóstico gratuito</h2><p>Evalúa tus conocimientos sin registrarte.</p></div>
-            <div className={styles["diagnostic-links"]}><Link href="/simuladores/acredita-bach-nem-diagnostico">ACREDITA-BACH NEM</Link><Link href="/simuladores/exani-iii-diagnostico">EXANI-III</Link></div>
+            <div className={styles["diagnostic-links"]}><Link href="/simuladores/acredita-bach-nem-diagnostico">ACREDITA-BACH NEM</Link><Link href="/simuladores/exani-iii-diagnostico">EXANI-III</Link><Link href="/simuladores/exacer-diagnostico">EXACER</Link></div>
           </section>
           <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Simuladores en línea</h2><Link href="/simuladores">Ver todos →</Link></div>
@@ -255,7 +271,7 @@ const LandingPage = () => {
           </section>
           {paquetesDestacados.length > 0 && <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Paquetes de simuladores</h2><Link href="/simuladores">Ver catálogo →</Link></div>
-            <Productos items={paquetesDestacados} ruta="paquetes" />
+            <Carrusel examen="Todos" items={paquetesDestacados} ruta="paquetes" />
           </section>}
 
 
