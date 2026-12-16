@@ -1,8 +1,16 @@
 import { SelectOption } from "@/types/simulador";
 
 export const EXAMENES = [
+  "EXANI I",
+  "EXANI II",
   "EXANI III",
   "Acredita-Bach",
+  "EXACER",
+  "CSCA",
+  "AFORE",
+  "USICAMM",
+  "UNAM",
+  "IPN",
   "EXHCOBA",
   "ENARM",
   "EGEL Medicina",
@@ -14,8 +22,6 @@ export const EXAMENES = [
   "EGEL Odontología",
   "EGEL Ingeniería Industrial"
 ] as const;
-
-
 
 export type Examen = (typeof EXAMENES)[number];
 
@@ -115,6 +121,18 @@ export const AREAS_POR_EXAMEN = {
   "Ciencias Naturales, Experimentales y Tecnología",
   "Lengua y Comunicación",
   "Ciencias Sociales"
+],
+"EXACER": [
+  "Matemáticas",
+  "Humanidades",
+  "Ciencias Experimentales",
+  "Comunicación",
+  "Ciencias Sociales",
+  "Introducción al Trabajo",
+  "Recursos Humanos",
+  "Informática",
+  "Contabilidad",
+  "Turismo"
 ],
   "ENARM": [
     "Medicina Interna y derivados",
