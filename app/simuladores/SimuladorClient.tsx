@@ -107,9 +107,8 @@ export default function SimuladoresClient() {
   const [reintento, setReintento] = useState(0);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("examen") === "EXACER") {
-      setExamen("EXACER");
-    }
+    const filtro = new URLSearchParams(window.location.search).get("examen");
+    if (filtro && ORDEN_EXAMENES.includes(filtro)) setExamen(filtro);
   }, []);
 
   useEffect(() => {

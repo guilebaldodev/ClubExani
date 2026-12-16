@@ -126,7 +126,7 @@ const LandingPage = () => {
             <div className={styles["landing-hero-texts"]}>
               <h3>Simula, aprende y avanza.</h3>
               <h1>Prepárate para tu examen
-                <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span></span>
+                <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span><span>EXACER</span></span>
               </h1>
               <p>Estudia con guías por área, practica con simuladores en línea y descubre qué temas necesitas reforzar.</p>
               <div className={styles["landing-hero-buttons"]}>
@@ -171,9 +171,9 @@ const LandingPage = () => {
                     <div className={styles["examen-meta"]}>
                       <span>7 simuladores</span> | <span>560 reactivos</span>
                     </div>
-                    <div className={styles["exam-actions"]}><Link href="/guias" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
+                    <div className={styles["exam-actions"]}><Link href="/guias?examen=EXANI%20III" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
                     <Link
-                      href={"/simuladores"}
+                      href="/simuladores?examen=EXANI%20III"
                       className={styles["examen-boton"]}
                     >
                       Ver simuladores
@@ -210,9 +210,9 @@ const LandingPage = () => {
                     <div className={styles["examen-meta"]}>
                       <span>10 simuladores</span> | <span>890 reactivos</span>
                     </div>
-                    <div className={styles["exam-actions"]}><Link href="/guias" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
+                    <div className={styles["exam-actions"]}><Link href="/guias?examen=Acredita-Bach" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
                     <Link
-                      href={"/simuladores"}
+                      href="/simuladores?examen=Acredita-Bach"
                       className={`${styles["examen-boton"]}`}
                     >
                       Ver simuladores

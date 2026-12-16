@@ -7,6 +7,7 @@ import Header from "../ui/landingPage/LandingHeader";
 import Footer from "../ui/landingPage/Footer";
 import styles from "./guias.module.css";
 
+import { ORDEN_EXAMENES } from "@/consts/catalogoOrden";
 import { generalesPrimero, ordenarExamenes } from "../utils/ordenCatalogo";
 
 interface Guia {
@@ -49,9 +50,8 @@ export default function GuiasClient() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("examen") === "EXACER") {
-      setExamen("EXACER");
-    }
+    const filtro = new URLSearchParams(window.location.search).get("examen");
+    if (filtro && ORDEN_EXAMENES.includes(filtro)) setExamen(filtro);
   }, []);
 
   useEffect(() => {
