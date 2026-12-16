@@ -4,13 +4,15 @@ import styles from "./LandingPage.module.css";
 import Footer from "./ui/landingPage/Footer";
 import Header from "./ui/landingPage/LandingHeader";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-type Producto = { _id: string; slug?: string; titulo: string; imagen: string; precio: number; precio_descuento?: number | null; tipo?: string; examen?: string };
+import { generalesPrimero, ordenarExamenes } from "./utils/ordenCatalogo";
+
+type Producto = { _id: string; slug?: string; titulo: string; imagen: string; precio: number; precio_descuento?: number | null; tipo?: string; examen: string };
 const destacados = ["paquete-3-simuladores-exani-iii", "paquete-7-simuladores-exani-iii", "paquete-3-simuladores-acredita-bach-nem", "paquete-10-simuladores-acredita-bach-nem"];
 
-function Productos({ items, ruta }: { items: Producto[]; ruta: string }) {
-  return <div className={`${styles["product-grid"]} ${ruta === "paquetes" ? styles["package-grid"] : ""}`}>{items.map(p => {
+function Productos({ items, ruta, pista }: { items: Producto[]; ruta: string; pista?: React.Ref<HTMLDivElement> }) {
+  return <div ref={pista} className={pista ? styles.pista : `${styles["product-grid"]} ${ruta === "paquetes" ? styles["package-grid"] : ""}`}>{items.map(p => {
     const descuento = typeof p.precio_descuento === "number" && p.precio_descuento >= 0 && p.precio_descuento < p.precio;
     return <Link key={p._id} href={`/${ruta}/${p.slug || p._id}`} className={`${styles["product-card"]} ${ruta === "guias" ? styles["guide-card"] : styles["sim-card"]}`}>
       {descuento && (
@@ -22,6 +24,57 @@ function Productos({ items, ruta }: { items: Producto[]; ruta: string }) {
       <div className={styles["product-info"]}><h3>{p.titulo}</h3><div className={styles["product-price"]}>{descuento && <del>${p.precio}</del>} <strong>${descuento ? p.precio_descuento : p.precio}</strong> <small>MXN</small></div><span className={styles["product-button"]}>Ver detalles</span></div>
     </Link>;
   })}</div>;
+}
+
+function Carrusel({ items, ruta, examen }: { items: Producto[]; ruta: string; examen: string }) {
+  const pista = useRef<HTMLDivElement>(null);
+  const [inicio, setInicio] = useState(true);
+  const [fin, setFin] = useState(true);
+  const etiqueta = (ruta === "guias" ? "Guías de " : "Simuladores de ") + examen;
+
+  useEffect(() => {
+    const fila = pista.current;
+    if (!fila) return;
+    const actualizar = () => {
+      setInicio(fila.scrollLeft <= 1);
+      setFin(fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 1);
+    };
+    const observer = new ResizeObserver(actualizar);
+    observer.observe(fila);
+    if (fila.firstElementChild) observer.observe(fila.firstElementChild);
+    fila.addEventListener("scroll", actualizar);
+    actualizar();
+    return () => {
+      observer.disconnect();
+      fila.removeEventListener("scroll", actualizar);
+    };
+  }, [items.length]);
+
+  function mover(sentido: number) {
+    const fila = pista.current;
+    const tarjeta = fila?.firstElementChild;
+    if (!fila || !tarjeta) return;
+    const paso = tarjeta.getBoundingClientRect().width + parseFloat(getComputedStyle(fila).columnGap);
+    fila.scrollBy({ left: sentido * paso });
+  }
+
+  return (
+    <div className={styles.carrusel} role="group" aria-label={etiqueta}>
+      <button type="button" className={styles.anterior} disabled={inicio}
+        aria-label={etiqueta + ", anterior"} onClick={() => mover(-1)}>‹</button>
+      <Productos items={items} ruta={ruta} pista={pista} />
+      <button type="button" className={styles.siguiente} disabled={fin}
+        aria-label={etiqueta + ", siguiente"} onClick={() => mover(1)}>›</button>
+    </div>
+  );
+}
+
+function Carruseles({ items, ruta }: { items: Producto[]; ruta: string }) {
+  const examenes = Array.from(new Set(items.map(p => p.examen))).sort(ordenarExamenes);
+  return examenes.map(examen => (
+    <Carrusel key={examen} examen={examen} ruta={ruta}
+      items={items.filter(p => p.examen === examen)} />
+  ));
 }
 
 const LandingPage = () => {
@@ -45,15 +98,20 @@ const LandingPage = () => {
     return () => { activo = false; };
   }, []);
   const ordenSimuladores = [
-    "exani-iii-diagnostico", "acredita-bach-nem-diagnostico",
     "simulador-exani-iii-1", "simulador-exani-iii-2",
     "exani-iii-metodologia-de-la-investigacion", "exani-iii-comprension-lectora", "exani-iii-redaccion-indirecta",
     "acredita-bach-nem-simulador-1-parte-1", "acredita-bach-nem-simulador-1-parte-2",
     "acredita-bach-nem-pensamiento-matematico", "acredita-bach-nem-cultura-digital", "acredita-bach-nem-conciencia-historica",
   ];
   const ordenar = (items: Producto[], slugs: string[]) => slugs.flatMap(slug => items.filter(p => p.slug === slug));
-  const simsDestacados = ordenar(simuladores, ordenSimuladores.slice(2));
-  const guiasDestacadas = [...guias].reverse().slice(0, 10);
+  const posicion = (p: Producto) => {
+    const indice = ordenSimuladores.indexOf(p.slug ?? "");
+    return indice < 0 ? ordenSimuladores.length : indice;
+  };
+  const simsDestacados = simuladores
+    .filter(p => !p.slug?.endsWith("-diagnostico") && !/^diagn[oó]stico$/i.test(p.tipo ?? ""))
+    .sort((a, b) => posicion(a) - posicion(b));
+  const guiasDestacadas = [...guias].reverse().sort(generalesPrimero);
   const paquetesDestacados = ordenar(paquetes, destacados);
   return (
     <>
@@ -160,7 +218,7 @@ const LandingPage = () => {
               </div>
 
               {[
-                { nombre: "COLBACH", imagen: "/landing/colbach.png", descripcion: "Con EXACER del Colegio de Bachilleres puedes acreditar la preparatoria mediante siete evaluaciones parciales." },
+                { nombre: "EXACER", imagen: "/landing/exacer.webp", descripcion: "El Colegio de Bachilleres te permite acreditar la preparatoria mediante siete evaluaciones parciales." },
                 { nombre: "CSCA", imagen: "/landing/csca.png", descripcion: "Preparación para el examen de ingreso a licenciaturas en China dirigido a estudiantes internacionales." },
               ].map(examen => (
                 <div key={examen.nombre} className={styles["examen-option"]}>
@@ -185,7 +243,7 @@ const LandingPage = () => {
 
           <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Guías de estudio</h2><Link href="/guias">Ver todas →</Link></div>
-            <Productos items={guiasDestacadas} ruta="guias" />
+            <Carruseles items={guiasDestacadas} ruta="guias" />
           </section>
           <section className={styles["diagnostic-strip"]}>
             <div><h2>Comienza con un diagnóstico gratuito</h2><p>Evalúa tus conocimientos sin registrarte.</p></div>
@@ -193,7 +251,7 @@ const LandingPage = () => {
           </section>
           <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Simuladores en línea</h2><Link href="/simuladores">Ver todos →</Link></div>
-            <Productos items={simsDestacados} ruta="simuladores" />
+            <Carruseles items={simsDestacados} ruta="simuladores" />
           </section>
           {paquetesDestacados.length > 0 && <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Paquetes de simuladores</h2><Link href="/simuladores">Ver catálogo →</Link></div>
