@@ -709,7 +709,7 @@
 .exam-rotation > span:nth-child(3) { animation-delay: -2.5s; }
 @keyframes exam-switch {
   0%, 28% { opacity: 1; transform: translateY(0); }
-  31%, 97% { opacity: 0; transform: translateY(5px); }
+  30%, 97% { opacity: 0; transform: translateY(5px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 .landing-hero-buttons{display:flex;gap:12px;flex-wrap:wrap;}
