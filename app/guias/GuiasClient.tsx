@@ -7,6 +7,8 @@ import Header from "../ui/landingPage/LandingHeader";
 import Footer from "../ui/landingPage/Footer";
 import styles from "./guias.module.css";
 
+import { generalesPrimero, ordenarExamenes } from "../utils/ordenCatalogo";
+
 interface Guia {
   _id: string;
   titulo: string;
@@ -38,19 +40,6 @@ const normalizar = (texto: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-
-const prioridadExamen = (examen: string) => {
-  const nombre = normalizar(examen).replace(/[\s-]/g, "");
-
-  if (nombre === "acreditabach") return 0;
-  if (nombre === "exaniiii") return 1;
-
-  return 2;
-};
-
-const ordenarExamenes = (a: string, b: string) =>
-  prioridadExamen(a) - prioridadExamen(b) ||
-  a.localeCompare(b, "es");
 
 export default function GuiasClient() {
   const [guias, setGuias] = useState<Guia[]>([]);
@@ -223,6 +212,7 @@ export default function GuiasClient() {
                   <div className={styles["grid-guias"]}>
                     {guiasFiltradas
                       .filter((guia) => guia.examen === grupo)
+                      .sort(generalesPrimero)
                       .map((guia) => {
                         const tieneDescuento =
                           typeof guia.precio_descuento ===

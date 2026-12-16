@@ -885,3 +885,42 @@
         flex-direction: row;
     }
 }
+.carrusel { position: relative; }
+.carrusel + .carrusel { margin-top: 20px; }
+.pista {
+  --visibles: 5;
+  --espacio: 16px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--espacio)) / var(--visibles) - var(--espacio));
+  gap: var(--espacio);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  padding-block: 4px;
+}
+.pista::-webkit-scrollbar { display: none; }
+.pista .product-card { scroll-snap-align: start; min-width: 0; }
+.pista .product-card:focus-visible { outline: 3px solid #2579bc; outline-offset: -3px; }
+.anterior, .siguiente {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: white;
+  color: #082558;
+  font: 28px/1 Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 7px #0002;
+}
+.anterior { left: max(-20px, -4vw); }
+.siguiente { right: max(-20px, -4vw); }
+.anterior:disabled, .siguiente:disabled { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .pista { scroll-behavior: smooth; } }
+@media (max-width: 1100px) { .pista { --visibles: 4; } }
+@media (max-width: 850px) { .pista { --visibles: 3; } }
+@media (max-width: 550px) { .pista { --visibles: 2; --espacio: 10px; } }
