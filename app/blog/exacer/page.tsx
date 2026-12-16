@@ -122,15 +122,15 @@ export default async function Page() {
 
       <div className={styles["blog-container"]}>
         <p className={styles["article-intro"]}>
-          Si quieres acreditar la preparatoria con el EXACER, hay una decisión que conviene tomar antes de armar tu calendario. ¿Qué capacitación vas a presentar? Dos personas pueden estudiar las mismas seis áreas comunes y necesitar materiales distintos para la séptima evaluación.
+          ¿Por dónde empezar si quieres acreditar la preparatoria con el EXACER? En Simulandum puedes hacer un <Link href="/simuladores/exacer-diagnostico">diagnóstico gratuito de 25 preguntas</Link>. En 35 minutos tendrás una primera referencia para decidir qué temas repasar.
         </p>
-        <h2>¿Qué es el EXACER y quién puede presentarlo?</h2>
+        <h2>¿Qué es el EXACER?</h2>
         <p>
-          La <strong>Certificación por Evaluaciones Parciales</strong> del Colegio de Bachilleres permite acreditar el nivel medio superior. Como referencia, la <a href="https://www.gob.mx/cms/uploads/attachment/file/1043979/2_Convocatoria_EN_LINEA-2026.pdf">convocatoria en línea de 2026</a> se dirigió a personas mayores de 18 años con certificado de secundaria.
+          La <strong>Certificación por Evaluaciones Parciales</strong> del Colegio de Bachilleres permite acreditar el bachillerato mediante siete evaluaciones. Seis son comunes y la séptima corresponde a la capacitación que elijas.
         </p>
-        <h2>Registro, fechas y costo para 2027</h2>
+        <h2>Cómo preparar tu primera sesión en Simulandum</h2>
         <p>
-          Consulta la <a href="https://exacer.cbachilleres.edu.mx/descargas.php">convocatoria del Colegio de Bachilleres</a> de la modalidad que te interesa. Antes de pagar, confirma el periodo de registro, los documentos, el importe y la fecha de aplicación. El registro se realiza en el <a href="https://sirec.cbachilleres.edu.mx/">sistema SIREC</a>. La compra de materiales de estudio en Simulandum es independiente de ese trámite.
+          Elige una pregunta del diagnóstico que te haya costado trabajo. Busca el tema en la <Link href="/guias/exacer">guía de Áreas Comunes</Link>, revisa el ejemplo resuelto y vuelve a intentarlo sin mirar la explicación. Después, abre los <Link href="/simuladores?examen=EXACER">simuladores de EXACER</Link> y practica con preguntas nuevas de esa materia.
         </p>
         <h2>¿Qué estudiar para las seis áreas comunes?</h2>
         <p>
@@ -147,11 +147,11 @@ export default async function Page() {
           </table>
         </div>
         <p>
-          La convocatoria en línea de 2026 llama <strong>Aplicación para el Trabajo</strong> al bloque que encontrarás en nuestro catálogo como <strong>Introducción al Trabajo</strong>. Este bloque es común y se prepara además de la capacitación que elijas.
+          <strong>Introducción al Trabajo</strong> forma parte de las seis áreas comunes. Si eliges Turismo, por ejemplo, prepara tanto Introducción al Trabajo como Turismo.
         </p>
         <h2>Cómo elegir la capacitación</h2>
         <p>
-          Si has trabajado con expedientes de personal o procesos de contratación, revisa Recursos Humanos. Si manejas hojas de cálculo y archivos digitales, prueba Informática. Si conoces los servicios de hospedaje o la planeación de recorridos, explora Turismo. Compara los temarios con tu experiencia y confirma qué opciones ofrece tu convocatoria.
+          Si has trabajado con expedientes de personal o procesos de contratación, revisa Recursos Humanos. Si manejas hojas de cálculo y archivos digitales, prueba Informática. Si conoces los servicios de hospedaje o la planeación de recorridos, explora Turismo. En las <Link href="/guias?examen=EXACER">guías de Simulandum</Link> puedes revisar los temas y practicar con respuestas comentadas.
         </p>
       </div>
 
