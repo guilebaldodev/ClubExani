@@ -3,6 +3,7 @@ import Footer from "@/app/ui/landingPage/Footer";
 import Header from "@/app/ui/landingPage/LandingHeader";
 import { connectDB } from "@/app/utils/mongoose";
 import Simulador from "@/models/Simulador";
+import Guia from "@/models/Guia";
 import Paquete from "@/models/Paquete";
 import styles from "../blog.module.css";
 import Image from "next/image";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "EXANI-III 2027: Guía y Simuladores | Simulandum",
     description:
-      "Conoce la estructura del EXANI III, sus áreas y cómo prepararte con simuladores.",
+      "Conoce la estructura del EXANI III, sus áreas y cómo prepararte con guías en PDF y simuladores.",
     url: "https://www.simulandum.com/blog/exani-iii",
     images: ["/og.png"],
   },
@@ -71,6 +72,7 @@ function ordenarProductos(
       precio_descuento: row.precio_descuento ?? null,
       totalPreguntas: row.totalPreguntas,
       tiempo: row.tiempo,
+      paginas: row.paginas,
       tipo: row.tipo,
       tipoProducto,
     }];
@@ -80,13 +82,22 @@ function ordenarProductos(
 const Page = async () => {
   await connectDB();
   const fields = "_id titulo slug imagen categoria precio precio_descuento totalPreguntas";
-  const [simuladores, paquetes] = await Promise.all([
+  const [simuladores, paquetes, guias] = await Promise.all([
     Simulador.find({ activo: true, slug: { $in: [...GENERALES, ...AREAS] } })
       .select(`${fields} tiempo tipo`).lean<ProductRow[]>(),
     Paquete.find({ activo: true, slug: { $in: PAQUETES } })
       .select(fields).lean<ProductRow[]>(),
+    Guia.find({ activo: true, examen: "EXANI III" })
+      .select(`${fields} paginas`).lean<ProductRow[]>(),
   ]);
 
+  const guiasExani = ordenarProductos(
+    guias,
+    guias
+      .sort((a, b) => b.precio - a.precio || a.titulo.localeCompare(b.titulo, "es"))
+      .map((guia) => guia.slug),
+    "guia"
+  );
   const simuladoresGenerales = ordenarProductos(simuladores, GENERALES, "simulador");
   const simuladoresPorArea = ordenarProductos(simuladores, AREAS, "simulador");
   const paquetesExani = ordenarProductos(paquetes, PAQUETES, "paquete");
@@ -295,6 +306,26 @@ const Page = async () => {
           </p>
         </div>
       </div>
+
+      {/* =====================================================
+          GUÍAS DE ESTUDIO
+      ====================================================== */}
+
+      {guiasExani.length > 0 && (
+        <section className={styles["article-wide-section"]}>
+          <div className={styles["section-heading"]}>
+            <h2>Guías de estudio para el EXANI-III 2027</h2>
+            <p>
+              La guía general reúne las cuatro áreas que cuentan para tu puntaje
+              global. Si quieres reforzar una en particular, elige una guía por
+              área. Cada guía incluye ejercicios en PDF, respuestas comentadas y
+              acceso a simuladores en línea.
+            </p>
+          </div>
+
+          <SimulatorCarousel simulators={guiasExani} />
+        </section>
+      )}
 
       {/* =====================================================
           CARRUSEL 1
