@@ -1,3 +1,4 @@
+import { metadataPagina } from "../utils/seo";
 import Image from "next/image";
 import style from "./contacto.module.css";
 import Header from "../ui/landingPage/LandingHeader";
@@ -77,3 +78,5 @@ const Contacto = () => {
 };
 
 export default Contacto;
+
+export const metadata = metadataPagina({ title: "Contacto", description: "Contacta con Simulandum para resolver dudas sobre guías, simuladores, compras y acceso a tu cuenta.", path: "/contacto" });

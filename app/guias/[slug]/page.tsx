@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { cache } from "react";
+import { metadataPagina, descripcionProducto } from "@/app/utils/seo";
+import { datosProducto, migas } from "@/app/utils/datosEstructurados";
+import JsonLd from "@/app/ui/JsonLd";
 import Header from "@/app/ui/landingPage/LandingHeader";
 import Footer from "@/app/ui/landingPage/Footer";
 
@@ -19,10 +24,7 @@ type Props = {
   }>;
 };
 
-export default async function Page({ params }: Props) {
-
-  const { slug } = await params;
-
+const obtenerGuia = cache(async (slug: string): Promise<GuiaDetalleData | null> => {
   await connectDB();
 
   const guia = await Guia.findOne({
@@ -38,20 +40,30 @@ export default async function Page({ params }: Props) {
     )
     .populate(
       "simuladores",
-      "_id titulo imagen totalPreguntas"
+      "_id titulo slug activo imagen totalPreguntas"
     )
     .lean();
 
-  if (!guia) {
-    notFound();
-  }
+  return guia ? JSON.parse(JSON.stringify(guia)) as GuiaDetalleData : null;
+});
 
-  const guiaData: GuiaDetalleData = JSON.parse(
-    JSON.stringify(guia)
-  );
+function seoGuia(guia: GuiaDetalleData) {
+  return descripcionProducto(guia.titulo, guia.descripcion_corta, `Guía de estudio de ${guia.paginas} páginas para ${guia.examen}.`);
+}
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const guia = await obtenerGuia((await params).slug);
+  if (!guia) return { title: "Guía no disponible", robots: { index: false, follow: false } };
+  return metadataPagina({ title: guia.titulo, description: seoGuia(guia), path: `/guias/${guia.slug}`, image: guia.imagen });
+}
+
+export default async function Page({ params }: Props) {
+  const guiaData = await obtenerGuia((await params).slug);
+  if (!guiaData) notFound();
+  const path = `/guias/${guiaData.slug}`;
   return (
     <>
+      <JsonLd data={[datosProducto(guiaData, path, seoGuia(guiaData)), migas(path, { name: "Guías", path: "/guias" }, guiaData.titulo)]} />
       <Header />
 
       <GuiaDetalle guia={guiaData} />

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { metadataPagina, descripcionProducto } from "@/app/utils/seo";
+import { datosProducto, migas } from "@/app/utils/datosEstructurados";
+import JsonLd from "@/app/ui/JsonLd";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import mongoose from "mongoose";
@@ -14,13 +17,13 @@ import SimuladorDetalle, {
   type SimuladorDetalleData,
 } from "@/app/panel-de-control/simuladores/SimuladorDetalle";
 
-const SITE_URL = "https://www.simulandum.com";
-
 export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ id: string }>;
 };
+
+type SimuladorRow = Omit<SimuladorDetalleData, "_id" | "guias"> & { _id: mongoose.Types.ObjectId };
 
 const getSimulador = cache(
   async (id: string): Promise<SimuladorDetalleData | null> => {
@@ -29,14 +32,14 @@ const getSimulador = cache(
     let simulador = await Simulador.findOne({
       slug: id,
       activo: true,
-    }).lean();
+    }).select("titulo slug categoria examen imagen totalPreguntas tiempo uso_justo tipo descripcion precio precio_descuento cuadros_informativos incluye secciones_html mostrar_guias preguntas_frecuentes").lean<SimuladorRow | null>();
 
     // Compatibilidad con enlaces anteriores que utilizan el ID.
     if (!simulador && mongoose.isValidObjectId(id)) {
       simulador = await Simulador.findOne({
         _id: id,
         activo: true,
-      }).lean();
+      }).select("titulo slug categoria examen imagen totalPreguntas tiempo uso_justo tipo descripcion precio precio_descuento cuadros_informativos incluye secciones_html mostrar_guias preguntas_frecuentes").lean<SimuladorRow | null>();
     }
 
     if (!simulador) return null;
@@ -69,7 +72,7 @@ export async function generateMetadata({
 
   if (!simulador) {
     return {
-      title: "Simulador no disponible | Simulandum",
+      title: "Simulador no disponible",
       description:
         "El simulador no existe o no está disponible.",
       robots: {
@@ -79,42 +82,11 @@ export async function generateMetadata({
     };
   }
 
-  const title = simulador.titulo;
+  return metadataPagina({ title: simulador.titulo, description: seoProducto(simulador), path: `/simuladores/${simulador.slug}`, image: simulador.imagen });
+}
 
-  const description =
-    `Prepárate para ${simulador.examen} con este simulador en línea de ${simulador.totalPreguntas ?? 0} reactivos.`;
-
-  const canonical =
-    `${SITE_URL}/simuladores/${simulador.slug}`;
-
-  return {
-    title,
-    description,
-
-    alternates: {
-      canonical,
-    },
-
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      siteName: "Simulandum",
-      type: "website",
-      images: simulador.imagen
-        ? [simulador.imagen]
-        : ["/og.png"],
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: simulador.imagen
-        ? [simulador.imagen]
-        : ["/og.png"],
-    },
-  };
+function seoProducto(simulador: SimuladorDetalleData) {
+  return descripcionProducto(simulador.titulo, simulador.descripcion, `${simulador.totalPreguntas ?? 0} reactivos de práctica para ${simulador.examen}.`);
 }
 
 export default async function Page({
@@ -137,6 +109,7 @@ export default async function Page({
 
   return (
     <>
+      <JsonLd data={[datosProducto(simulador, `/simuladores/${simulador.slug}`, seoProducto(simulador), simulador.tipo === "Diagnostico"), migas(`/simuladores/${simulador.slug}`, { name: "Simuladores", path: "/simuladores" }, simulador.titulo)]} />
       <Header />
 
       <SimuladorDetalle simulador={simulador} />

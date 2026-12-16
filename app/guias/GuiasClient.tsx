@@ -3,6 +3,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import JsonLd from "../ui/JsonLd";
+import { listaProductos } from "../utils/datosEstructurados";
 import Header from "../ui/landingPage/LandingHeader";
 import Footer from "../ui/landingPage/Footer";
 import styles from "./guias.module.css";
@@ -42,53 +44,12 @@ const normalizar = (texto: string) =>
     .toLowerCase()
     .trim();
 
-export default function GuiasClient() {
-  const [guias, setGuias] = useState<Guia[]>([]);
-  const [examen, setExamen] = useState("Todos");
+export default function GuiasClient({ guias, filtroInicial }: {
+  guias: Guia[]; filtroInicial: string;
+}) {
+  const [examen, setExamen] = useState(filtroInicial);
   const [busqueda, setBusqueda] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const filtro = new URLSearchParams(window.location.search).get("examen");
-    if (filtro && ORDEN_EXAMENES.includes(filtro)) setExamen(filtro);
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const obtenerGuias = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await fetch("/api/guias/publicas", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error("No se pudieron obtener las guías");
-        }
-
-        const data = await response.json();
-
-        setGuias(data.guias || []);
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        setError("Ocurrió un error al cargar las guías.");
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    obtenerGuias();
-
-    return () => controller.abort();
-  }, []);
+  useEffect(() => { setExamen(filtroInicial); }, [filtroInicial]);
 
   const examenes = [
     "Todos",
@@ -114,6 +75,7 @@ export default function GuiasClient() {
 
   return (
     <>
+      <JsonLd data={listaProductos(grupos.flatMap(grupo => guiasFiltradas.filter(g => g.examen === grupo).sort(generalesPrimero).map(g => ({ titulo: g.titulo, path: `/guias/${g.slug}` }))))} />
       <Header />
 
       <main className={styles["catalogo-container"]}>
@@ -168,27 +130,7 @@ export default function GuiasClient() {
           </div>
         </div>
 
-        {loading && (
-          <div className={styles["estado"]}>
-            Cargando guías de estudio...
-          </div>
-        )}
-
-        {!loading && error && (
-          <div className={styles["estado"]}>
-            <p>{error}</p>
-
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-            >
-              Intentar nuevamente
-            </button>
-          </div>
-        )}
-
-        {!loading && !error && (
-          <>
+        <>
             {guiasFiltradas.length === 0 && (
               <div className={styles["estado"]}>
                 <h3>No se encontraron guías</h3>
@@ -320,8 +262,7 @@ export default function GuiasClient() {
                 </section>
               ))}
             </div>
-          </>
-        )}
+        </>
       </main>
 
       <Footer />
