@@ -23,6 +23,14 @@ const blogPosts = [
     image: "/landing/bg3.jpg",
     link: "/blog/acredita-bach",
   },
+  {
+    id: "exacer",
+    category: "COLBACH EXACER",
+    title: "EXACER 2027 del Colegio de Bachilleres",
+    description: "Conoce las siete evaluaciones, elige una capacitación y organiza tu estudio con guías, un diagnóstico gratuito y simuladores por área.",
+    image: "/landing/bg2.webp",
+    link: "/blog/exacer",
+  },
 ];
 
 const Blog = () => {

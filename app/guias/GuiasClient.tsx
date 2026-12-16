@@ -49,6 +49,12 @@ export default function GuiasClient() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("examen") === "EXACER") {
+      setExamen("EXACER");
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
 
     const obtenerGuias = async () => {
