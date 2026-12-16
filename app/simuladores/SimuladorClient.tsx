@@ -102,104 +102,62 @@ export default function SimuladoresClient() {
     ProductoCatalogo[]
   >([]);
 
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState("");
+  const [pendientes, setPendientes] = useState(2);
+  const [fallos, setFallos] = useState<string[]>([]);
   const [reintento, setReintento] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    setPendientes(2);
+    setFallos([]);
 
-    async function cargar() {
-      setCargando(true);
-      setError("");
-
+    async function cargar(tipo: "simuladores" | "paquetes") {
       try {
-        // Consultar simuladores y paquetes simultáneamente
-        const [resSimuladores, resPaquetes] =
-          await Promise.all([
-            fetch("/api/simuladores/publicos", {
-              cache: "no-store",
-              signal: controller.signal,
-            }),
-            fetch("/api/paquetes/publicos", {
-              cache: "no-store",
-              signal: controller.signal,
-            }),
-          ]);
+        const respuesta = await fetch(`/api/${tipo}/publicos`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
 
-        if (!resSimuladores.ok) {
-          throw new Error(
-            "No se pudieron cargar los simuladores."
-          );
+        const data = await respuesta.json();
+        const lista = Array.isArray(data) ? data : data?.[tipo];
+        if (!Array.isArray(lista) || !lista.every((p) =>
+          typeof p?.examen === "string" && typeof p.titulo === "string" &&
+          (typeof p.slug === "string" || typeof p._id === "string")
+        )) {
+          throw new Error("Formato de catálogo no válido");
         }
 
-        if (!resPaquetes.ok) {
-          throw new Error(
-            "No se pudieron cargar los paquetes."
-          );
-        }
-
-        const [dataSimuladores, dataPaquetes] =
-          await Promise.all([
-            resSimuladores.json(),
-            resPaquetes.json(),
-          ]);
-
-        const simuladores = Array.isArray(dataSimuladores)
-          ? dataSimuladores
-          : dataSimuladores.simuladores;
-
-        const paquetes = Array.isArray(dataPaquetes)
-          ? dataPaquetes
-          : dataPaquetes.paquetes;
-
-        if (
-          !Array.isArray(simuladores) ||
-          !Array.isArray(paquetes)
-        ) {
-          throw new Error(
-            "Formato de catálogo no válido."
-          );
-        }
-
-        // Unificar ambos tipos de productos
-        const catalogo: ProductoCatalogo[] = [
-          ...simuladores.map(
-            (sim: SimuladorPublico) => ({
-              ...sim,
-              tipoProducto: "simulador" as const,
-            })
-          ),
-          ...paquetes.map(
-            (paquete: PaquetePublico) => ({
-              ...paquete,
-              tipoProducto: "paquete" as const,
-            })
-          ),
-        ];
-
+        const etiqueta = tipo === "simuladores" ? "simulador" : "paquete";
+        const nuevos: ProductoCatalogo[] = lista.map((p) => ({
+          ...p, tipoProducto: etiqueta,
+        }));
         if (!controller.signal.aborted) {
-          setProductos(catalogo);
+          setProductos((prev) => [
+            ...prev.filter((p) => p.tipoProducto !== etiqueta),
+            ...nuevos,
+          ]);
         }
-      } catch (err) {
+      } catch {
         if (!controller.signal.aborted) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Error al cargar el catálogo."
-          );
+          setFallos((prev) => [...prev, tipo]);
         }
       } finally {
         if (!controller.signal.aborted) {
-          setCargando(false);
+          setPendientes((n) => n - 1);
         }
       }
     }
 
-    cargar();
-
+    void cargar("simuladores");
+    void cargar("paquetes");
     return () => controller.abort();
   }, [reintento]);
+
+  const cargando = pendientes > 0 && productos.length === 0;
+  const error = fallos.length === 2
+    ? "No se pudieron cargar los simuladores ni los paquetes."
+    : fallos.length ? `No se pudieron cargar los ${fallos[0]}.` : "";
 
   // Obtener los exámenes disponibles
   const examenes = [
@@ -295,6 +253,16 @@ export default function SimuladoresClient() {
             </div>
           </div>
 
+          {error && productos.length > 0 && (
+            <div role="status">
+              {error}{" "}
+              <button type="button" disabled={pendientes > 0}
+                onClick={() => setReintento((n) => n + 1)}>
+                Reintentar
+              </button>
+            </div>
+          )}
+
           {cargando ? (
             <div
               className={styles["estado"]}
@@ -302,7 +270,7 @@ export default function SimuladoresClient() {
             >
               <p>Cargando simuladores...</p>
             </div>
-          ) : error ? (
+          ) : error && productos.length === 0 ? (
             <div
               className={styles["estado"]}
               role="alert"
