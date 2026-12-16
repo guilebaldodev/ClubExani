@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { metadataPagina } from "@/app/utils/seo";
+import { datosArticulo, migas } from "@/app/utils/datosEstructurados";
+import JsonLd from "@/app/ui/JsonLd";
 import Footer from "@/app/ui/landingPage/Footer";
 import Header from "@/app/ui/landingPage/LandingHeader";
 import { connectDB } from "@/app/utils/mongoose";
@@ -15,13 +17,8 @@ import { EXACER_GENERALES, EXACER_AREAS, EXACER_PAQUETES } from "@/consts/catalo
 export const dynamic = "force-dynamic";
 
 const title = "EXACER 2027 del Colegio de Bachilleres";
-const url = "https://www.simulandum.com/blog/exacer";
-export const metadata: Metadata = {
-  title: title + " | Guías y simuladores | Simulandum",
-  description: "Prepara las seis áreas comunes del EXACER y tu capacitación. Consulta la estructura, practica con el diagnóstico gratuito y compara guías y paquetes.",
-  alternates: { canonical: url },
-  openGraph: { title, url, images: ["/landing/bg2.webp"] },
-};
+const seo = { title: "EXACER 2027 del Colegio de Bachilleres | Guías y simuladores", description: "Prepara las seis áreas comunes del EXACER y tu capacitación. Consulta la estructura, practica con el diagnóstico gratuito y compara guías y paquetes.", path: "/blog/exacer", image: "/landing/bg2.webp" };
+export const metadata = metadataPagina({ ...seo, article: true });
 
 type ProductRow = Omit<CarouselProduct, "_id" | "tipoProducto"> & {
   _id: { toString(): string };
@@ -104,6 +101,7 @@ export default async function Page() {
   const [sims, guias, paquetes] = await catalogo();
   return (
     <>
+      <JsonLd data={[datosArticulo(seo.path, seo.title, seo.description, seo.image), migas(seo.path, { name: "Blog", path: "/blog" }, seo.title)]} />
       <Header />
       <div className={`${styles["blog-header"]} ${styles["blog-header2"]}`}>
         <div className={styles.overlay}>

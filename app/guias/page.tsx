@@ -1,22 +1,17 @@
-import type { Metadata } from "next";
 import GuiasClient from "./GuiasClient";
+import { ORDEN_EXAMENES } from "@/consts/catalogoOrden";
+import { obtenerGuiasPublicas } from "../utils/catalogoPublico";
+import { metadataPagina } from "../utils/seo";
 
-export const metadata: Metadata = {
-  title: "Guías de estudio | Simulandum",
-  description:
-    "Explora nuestras guías de estudio en PDF para ACREDITA-BACH, EXANI III, EGEL y más.",
-  alternates: {
-    canonical: "https://www.simulandum.com/guias",
-  },
-  openGraph: {
-    title: "Guías de estudio | Simulandum",
-    description:
-      "Encuentra la guía de estudio ideal para tu examen y comienza a prepararte con Simulandum.",
-    url: "https://www.simulandum.com/guias",
-    images: ["/og.png"],
-  },
-};
+export const dynamic = "force-dynamic";
+export const metadata = metadataPagina({
+  title: "Guías de estudio en PDF",
+  description: "Explora guías de estudio para EXANI-III, ACREDITA-BACH NEM y EXACER COLBACH, con ejercicios y materiales de preparación.",
+  path: "/guias",
+});
 
-export default function Page() {
-  return <GuiasClient />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ examen?: string | string[] }> }) {
+  const [{ examen }, guias] = await Promise.all([searchParams, obtenerGuiasPublicas()]);
+  const filtroInicial = typeof examen === "string" && ORDEN_EXAMENES.includes(examen) ? examen : "Todos";
+  return <GuiasClient guias={guias} filtroInicial={filtroInicial} />;
 }

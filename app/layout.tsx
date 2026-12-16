@@ -9,7 +9,7 @@ import ScrollToTop from "./ui/landingPage/ScrollTop";
 import { ToastContainer } from "react-toastify";
 import { Analytics } from "@vercel/analytics/next";
 
-const SITE_URL = "https://www.simulandum.com";
+import { SITE_URL, SITE_DESCRIPTION } from "./utils/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,14 +18,13 @@ export const metadata: Metadata = {
     template: "%s | Simulandum",
   },
   description:
-    "Simuladores de examen para EXANI-III, EGEL, ACREDITA-BACH y más. Preguntas alineadas al temario, práctica ilimitada y resultados inmediatos.",
+    SITE_DESCRIPTION,
   openGraph: {
     type: "website",
-    url: SITE_URL,
     siteName: "Simulandum",
     title: "Simulandum",
     description:
-      "Simuladores de examen para EXANI-III, EGEL, ACREDITA-BACH y más. Preguntas alineadas al temario, práctica ilimitada y resultados inmediatos.",
+      SITE_DESCRIPTION,
     images: ["/og.png"],
   },
 };
@@ -37,7 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider localization={esMX}>
-      <html lang="es">
+      <html lang="es-MX">
         <body className={`${poppins.className}`}>
           <ScrollToTop />
 

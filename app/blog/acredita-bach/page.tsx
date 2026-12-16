@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { metadataPagina } from "@/app/utils/seo";
+import { datosArticulo, migas } from "@/app/utils/datosEstructurados";
+import JsonLd from "@/app/ui/JsonLd";
 import Footer from "@/app/ui/landingPage/Footer";
 import Header from "@/app/ui/landingPage/LandingHeader";
 import { connectDB } from "@/app/utils/mongoose";
@@ -11,12 +13,8 @@ import SimulatorCarousel, { type CarouselProduct } from "@/app/ui/blog/carrousel
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
- title: "ACREDITA-BACH NEM 2027: Guía y Simuladores | Simulandum",
- description: "Conoce la estructura, fechas estimadas y costos del ACREDITA-BACH NEM 2027. Practica con simuladores y guías PDF.",
- alternates: { canonical: "https://www.simulandum.com/blog/acredita-bach" },
- openGraph: {title: "ACREDITA-BACH NEM 2027: Guía y Simuladores", url: "https://www.simulandum.com/blog/acredita-bach", images: ["/og.png"]},
-};
+const seo = { title: "ACREDITA-BACH NEM 2027: Guía y Simuladores", description: "Conoce la estructura, fechas estimadas y costos del ACREDITA-BACH NEM 2027. Practica con simuladores y guías PDF.", path: "/blog/acredita-bach", image: "/og.png" };
+export const metadata = metadataPagina({ ...seo, article: true });
 const GENERALES = ["acredita-bach-nem-diagnostico", ...[1,2,3].flatMap(n => [1,2].map(parte => `acredita-bach-nem-simulador-${n}-parte-${parte}`))];
 const AREAS = ["pensamiento-matematico", "cultura-digital", "conciencia-historica", "humanidades", "ciencias-naturales-experimentales-y-tecnologia", "lengua-y-comunicacion", "ciencias-sociales"].map(a => `acredita-bach-nem-${a}`);
 const PAQUETES = ["paquete-3-simuladores-acredita-bach-nem", "paquete-10-simuladores-acredita-bach-nem"];
@@ -64,7 +62,8 @@ const Page = async () => {
  const guiasOrdenadas = [...guias].sort((a,b) => b.precio-a.precio || a.titulo.localeCompare(b.titulo,"es"));
  const materiales = ordenarProductos(guiasOrdenadas, guiasOrdenadas.map(g=>g.slug), "guia");
  return (<>
- <Header />
+ <JsonLd data={[datosArticulo(seo.path, seo.title, seo.description, seo.image), migas(seo.path, { name: "Blog", path: "/blog" }, seo.title)]} />
+      <Header />
  <div className={`${styles["blog-header"]} ${styles["blog-header4"]}`}><div className={styles["overlay"]}><div className={styles["blog-header-texts"]}>
  <h3>EXAMEN CENEVAL</h3><h1 className={styles["article-main-title"]}>ACREDITA-BACH NEM 2027: guía completa del examen</h1>
  <div className={styles.brands}><div className={styles.brand}><Image width={50} height={50} src="/layout/logo.png" alt="Simulandum"/><span>Simulandum</span></div><div className={styles.brand}><Image width={40} height={40} src="/layout/ceneval.png" alt="Ceneval"/><span>ACREDITA-BACH NEM</span></div></div>

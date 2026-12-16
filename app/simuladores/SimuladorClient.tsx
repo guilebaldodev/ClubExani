@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import JsonLd from "../ui/JsonLd";
+import { listaProductos } from "../utils/datosEstructurados";
 import Footer from "../ui/landingPage/Footer";
 import Header from "../ui/landingPage/LandingHeader";
 import styles from "./simuladores.module.css";
@@ -94,75 +96,12 @@ const ordenarProductos = (
   prioridadProducto(a) - prioridadProducto(b) ||
   a.titulo.localeCompare(b.titulo, "es");
 
-export default function SimuladoresClient() {
-  const [examen, setExamen] = useState("Todos");
+export default function SimuladoresClient({ productos, filtroInicial }: {
+  productos: ProductoCatalogo[]; filtroInicial: string;
+}) {
+  const [examen, setExamen] = useState(filtroInicial);
   const [busqueda, setBusqueda] = useState("");
-
-  const [productos, setProductos] = useState<
-    ProductoCatalogo[]
-  >([]);
-
-  const [pendientes, setPendientes] = useState(2);
-  const [fallos, setFallos] = useState<string[]>([]);
-  const [reintento, setReintento] = useState(0);
-
-  useEffect(() => {
-    const filtro = new URLSearchParams(window.location.search).get("examen");
-    if (filtro && ORDEN_EXAMENES.includes(filtro)) setExamen(filtro);
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setPendientes(2);
-    setFallos([]);
-
-    async function cargar(tipo: "simuladores" | "paquetes") {
-      try {
-        const respuesta = await fetch(`/api/${tipo}/publicos`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
-
-        const data = await respuesta.json();
-        const lista = Array.isArray(data) ? data : data?.[tipo];
-        if (!Array.isArray(lista) || !lista.every((p) =>
-          typeof p?.examen === "string" && typeof p.titulo === "string" &&
-          (typeof p.slug === "string" || typeof p._id === "string")
-        )) {
-          throw new Error("Formato de catálogo no válido");
-        }
-
-        const etiqueta = tipo === "simuladores" ? "simulador" : "paquete";
-        const nuevos: ProductoCatalogo[] = lista.map((p) => ({
-          ...p, tipoProducto: etiqueta,
-        }));
-        if (!controller.signal.aborted) {
-          setProductos((prev) => [
-            ...prev.filter((p) => p.tipoProducto !== etiqueta),
-            ...nuevos,
-          ]);
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setFallos((prev) => [...prev, tipo]);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setPendientes((n) => n - 1);
-        }
-      }
-    }
-
-    void cargar("simuladores");
-    void cargar("paquetes");
-    return () => controller.abort();
-  }, [reintento]);
-
-  const cargando = pendientes > 0 && productos.length === 0;
-  const error = fallos.length === 2
-    ? "No se pudieron cargar los simuladores ni los paquetes."
-    : fallos.length ? `No se pudieron cargar los ${fallos[0]}.` : "";
+  useEffect(() => { setExamen(filtroInicial); }, [filtroInicial]);
 
   // Obtener los exámenes disponibles
   const examenes = [
@@ -201,6 +140,7 @@ export default function SimuladoresClient() {
 
   return (
     <>
+      <JsonLd data={listaProductos(gruposFiltrados.flatMap(g => g.productos.map(p => ({ titulo: p.titulo, path: `/${p.tipoProducto === "paquete" ? "paquetes" : "simuladores"}/${p.slug || p._id}` }))))} />
       <Header />
 
       <main className={styles["catalogo-page"]}>
@@ -258,41 +198,7 @@ export default function SimuladoresClient() {
             </div>
           </div>
 
-          {error && productos.length > 0 && (
-            <div role="status">
-              {error}{" "}
-              <button type="button" disabled={pendientes > 0}
-                onClick={() => setReintento((n) => n + 1)}>
-                Reintentar
-              </button>
-            </div>
-          )}
-
-          {cargando ? (
-            <div
-              className={styles["estado"]}
-              role="status"
-            >
-              <p>Cargando simuladores...</p>
-            </div>
-          ) : error && productos.length === 0 ? (
-            <div
-              className={styles["estado"]}
-              role="alert"
-            >
-              <h3>No se pudo cargar el catálogo</h3>
-              <p>{error}</p>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setReintento((n) => n + 1)
-                }
-              >
-                Reintentar
-              </button>
-            </div>
-          ) : gruposFiltrados.length === 0 ? (
+          {gruposFiltrados.length === 0 ? (
             <div className={styles["estado"]}>
               <h3>No se encontraron simuladores</h3>
 

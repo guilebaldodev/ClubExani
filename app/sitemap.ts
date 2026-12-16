@@ -17,7 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .lean(),
 
     Paquete.find({ activo: true })
-      .select("slug updatedAt")
+      .select("slug updatedAt simuladores")
+      .populate({ path: "simuladores", model: Simulador, select: "activo" })
       .lean(),
 
     Guia.find({ activo: true })
@@ -83,7 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   const packageRoutes: MetadataRoute.Sitemap = paquetes
-    .filter((paquete) => paquete.slug)
+    .filter((paquete) => paquete.slug && paquete.simuladores?.length > 0 && paquete.simuladores.every((sim: any) => sim?.activo === true))
     .map((paquete) => ({
       url: `${SITE_URL}/paquetes/${paquete.slug}`,
       lastModified: paquete.updatedAt,

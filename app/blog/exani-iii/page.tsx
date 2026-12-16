@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { metadataPagina } from "@/app/utils/seo";
+import { datosArticulo, migas } from "@/app/utils/datosEstructurados";
+import JsonLd from "@/app/ui/JsonLd";
 import Footer from "@/app/ui/landingPage/Footer";
 import Header from "@/app/ui/landingPage/LandingHeader";
 import { connectDB } from "@/app/utils/mongoose";
@@ -12,23 +14,8 @@ import SimulatorCarousel, { type CarouselProduct } from "@/app/ui/blog/carrousel
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "EXANI-III 2027: Guía y Simuladores | Simulandum",
-  description:
-    "Conoce qué es el EXANI III, qué áreas evalúa, cómo se estructura y cómo prepararte para ingresar a una especialidad, maestría o doctorado.",
-
-  alternates: {
-    canonical: "https://www.simulandum.com/blog/exani-iii",
-  },
-
-  openGraph: {
-    title: "EXANI-III 2027: Guía y Simuladores | Simulandum",
-    description:
-      "Conoce la estructura del EXANI III, sus áreas y cómo prepararte con guías en PDF y simuladores.",
-    url: "https://www.simulandum.com/blog/exani-iii",
-    images: ["/og.png"],
-  },
-};
+const seo = { title: "EXANI-III 2027: Guía y Simuladores", description: "Conoce qué es el EXANI III, qué áreas evalúa, cómo se estructura y cómo prepararte para ingresar a una especialidad, maestría o doctorado.", path: "/blog/exani-iii", image: "/og.png" };
+export const metadata = metadataPagina({ ...seo, article: true });
 
 const GENERALES = [
   "exani-iii-diagnostico",
@@ -104,6 +91,7 @@ const Page = async () => {
 
   return (
     <>
+      <JsonLd data={[datosArticulo(seo.path, seo.title, seo.description, seo.image), migas(seo.path, { name: "Blog", path: "/blog" }, seo.title)]} />
       <Header />
 
       {/* =====================================================

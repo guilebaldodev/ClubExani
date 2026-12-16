@@ -1,3 +1,4 @@
+import { metadataPagina } from "../utils/seo";
 import Header from "../ui/landingPage/LandingHeader";
 import Image from "next/image";
 import Link from "next/link";
@@ -86,3 +87,4 @@ const Blog = () => {
 };
 
 export default Blog;
+export const metadata = metadataPagina({ title: "Blog de preparación para exámenes", description: "Información sobre EXANI-III, ACREDITA-BACH NEM y EXACER COLBACH: estructura, convocatorias y estrategias de estudio.", path: "/blog" });

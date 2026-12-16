@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { metadataPagina, descripcionProducto } from "@/app/utils/seo";
+import { datosProducto, migas } from "@/app/utils/datosEstructurados";
+import JsonLd from "@/app/ui/JsonLd";
 import { cache } from "react";
 import { isValidObjectId } from "mongoose";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -79,7 +82,7 @@ export async function generateMetadata({
 
   if (!paquete) {
     return {
-      title: "Paquete no encontrado | Simulandum",
+      title: "Paquete no encontrado",
       robots: {
         index: false,
         follow: false,
@@ -87,40 +90,11 @@ export async function generateMetadata({
     };
   }
 
-  const titulo = `${paquete.titulo} | Simulandum`;
+  return metadataPagina({ title: paquete.titulo, description: seoProducto(paquete), path: `/paquetes/${paquete.slug}`, image: paquete.imagen });
+}
 
-  const descripcion = `Prepárate para tu examen con ${paquete.titulo}. Accede a ${paquete.totalPreguntas ?? 0} reactivos de práctica, respuestas explicadas y reportes de resultados.`;
-
-  const url = `https://www.simulandum.com/paquetes/${paquete.slug}`;
-
-  return {
-    title: titulo,
-    description: descripcion,
-
-    alternates: {
-      canonical: url,
-    },
-
-    openGraph: {
-      title: titulo,
-      description: descripcion,
-      url,
-      type: "website",
-      images: [
-        {
-          url: paquete.imagen,
-          alt: paquete.titulo,
-        },
-      ],
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title: titulo,
-      description: descripcion,
-      images: [paquete.imagen],
-    },
-  };
+function seoProducto(paquete: PaqueteDetalleData) {
+  return descripcionProducto(paquete.titulo, paquete.descripcion, `${paquete.totalPreguntas ?? 0} reactivos de práctica para ${paquete.examen}.`);
 }
 
 export default async function PaquetePage({
@@ -141,6 +115,7 @@ export default async function PaquetePage({
 
   return (
     <>
+      <JsonLd data={[datosProducto(paquete, `/paquetes/${paquete.slug}`, seoProducto(paquete)), migas(`/paquetes/${paquete.slug}`, { name: "Simuladores", path: "/simuladores" }, paquete.titulo)]} />
       <Header />
 
       <PaqueteDetalle paquete={paquete} />

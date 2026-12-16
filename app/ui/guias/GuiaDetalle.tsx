@@ -54,6 +54,8 @@ export interface GuiaDetalleData {
 
   simuladores: {
     _id: string;
+    slug?: string;
+    activo?: boolean;
     titulo: string;
     imagen: string;
     totalPreguntas: number;
@@ -456,7 +458,9 @@ export default function GuiaDetalle({
 
                   <div className={styles.simulatorInfo}>
 
-                    <h3>{simulador.titulo}</h3>
+                    <h3>{!preview && simulador.slug && simulador.activo === true
+                      ? <a href={`/simuladores/${simulador.slug}`} style={{ color: "inherit", textDecoration: "inherit" }}>{simulador.titulo}</a>
+                      : simulador.titulo}</h3>
 
                     <p>
                       {simulador.totalPreguntas} reactivos
