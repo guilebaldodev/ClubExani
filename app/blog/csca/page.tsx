@@ -13,10 +13,10 @@ import { obtenerGuiasPublicas, obtenerPaquetesPublicos, obtenerSimuladoresPublic
 
 export const dynamic = "force-dynamic";
 
-const title = "¡Estudia en China! Cómo prepararte para el CSCA 2027";
+const title = "CSCA 2027: guía del examen de ingreso a universidades en China";
 const seo = {
   title,
-  description: "Prepara el CSCA 2027 en inglés con Simulandum. Prueba el diagnóstico gratuito y elige guías y simuladores de Matemáticas, Física y Química.",
+  description: "Conoce qué evalúa el CSCA, en qué idioma puedes presentarlo y cómo preparar Matemáticas, Física y Química con Simulandum.",
   path: "/blog/csca",
   image: "/landing/csca-blog.jpg",
 };
@@ -45,7 +45,6 @@ export default async function Page() {
   ]);
   const examenes = sims.filter(p => p.examen === "CSCA");
   const diagnostico = examenes.find(p => p.tipo === "Diagnostico");
-  const paquete = paquetes.find(p => p.slug === "paquete-6-simuladores-csca");
   const inicio = diagnostico?.slug ? "/simuladores/" + diagnostico.slug : "/simuladores?examen=CSCA";
   return (
     <>
@@ -68,33 +67,34 @@ export default async function Page() {
 
       <div className={styles["blog-container"]}>
         <p className={styles["article-intro"]}>
-          Ya encontraste una carrera que te gustaría estudiar en China. Ahora abre una pregunta de física en inglés. ¿Sabrías distinguir entre <em>speed</em> y <em>velocity</em> antes de empezar a calcular?
+          El <strong>China Scholastic Competency Assessment (CSCA)</strong> evalúa la preparación académica de estudiantes internacionales que solicitan ingreso a una licenciatura en China. Para organizar tu estudio, empieza por identificar las materias que exige tu carrera y el idioma en que vas a presentarlas.
         </p>
-        <p>Prueba con este ejercicio de Simulandum. Tómate un minuto para resolverlo antes de leer la respuesta.</p>
-        <p lang="en"><strong>A student walks 60 m east and then 60 m west in 40 seconds. What is the magnitude of the average velocity?</strong></p>
-        <details>
-          <summary>Ver respuesta y explicación</summary>
-          <p><strong>0 m/s.</strong> El estudiante vuelve al punto de partida. Su desplazamiento es cero, así que su velocidad media también lo es. Si elegiste 3 m/s, dividiste los 120 metros recorridos entre 40 segundos. Eso responde a otra pregunta, la rapidez media (<em>average speed</em>).</p>
-        </details>
-        <h2>¿Qué necesitas estudiar para el CSCA?</h2>
-        <p>El China Scholastic Competency Assessment (CSCA) forma parte del proceso de admisión de estudiantes internacionales a programas de licenciatura en China. Revisa qué materias y qué idioma pide tu programa antes de organizar tu estudio.</p>
-        <p>Si vas a presentar el examen en inglés, empieza con <Link href={inicio}>{diagnostico ? "el diagnóstico gratuito de Simulandum" : "los simuladores de Simulandum"}</Link>. Al revisar tus errores, distingue cuáles se deben al vocabulario, cuáles al procedimiento y en cuáles te faltó tiempo. Esa diferencia te ayudará a elegir qué practicar primero.</p>
-        <h2>Elige tu materia y empieza por un problema</h2>
-        <p><Link href="/guias/csca-matematicas">Matemáticas</Link>. ¿Te piden el dominio o el rango de una función? Practica cómo pasar de las palabras <em>domain</em> y <em>range</em> a los valores que buscas en una gráfica.</p>
-        <p><Link href="/guias/csca-fisica">Física</Link>. Dibuja el recorrido del ejemplo anterior y marca la posición final. Usa el mismo método para identificar fuerzas y direcciones antes de elegir una fórmula.</p>
-        <p><Link href="/guias/csca-quimica">Química</Link>. Cuando leas <em>limiting reactant</em>, empieza por balancear la ecuación. Después compara los moles disponibles con los coeficientes para identificar qué reactivo se agotará primero.</p>
+        <h2>¿Qué materias evalúa el CSCA?</h2>
+        <p>La combinación de pruebas depende de la universidad y del programa. Matemáticas, Física y Química tienen versiones en chino e inglés. Los programas impartidos en chino también pueden pedir una prueba de chino académico, con una variante para humanidades y otra para ciencias.</p>
+        <h2>¿Cómo es el examen?</h2>
+        <p>Las pruebas de Matemáticas, Física y Química se presentan por separado. Cada una dura 60 minutos. Si vas a presentar dos materias, practica cada una con su propio límite de tiempo y revisa tus resultados por separado.</p>
+        <h2>Temario de preparación en inglés</h2>
+        <p><Link href="/guias/csca-matematicas">Matemáticas</Link>. Repasa conjuntos, desigualdades, funciones, geometría, álgebra, probabilidad y estadística. Practica cómo identificar el dominio y el rango de una función a partir de su gráfica.</p>
+        <p><Link href="/guias/csca-fisica">Física</Link>. Estudia mecánica, electromagnetismo, termodinámica, óptica y física moderna. Al leer un problema de movimiento, distingue entre rapidez (<em>speed</em>) y velocidad (<em>velocity</em>).</p>
+        <p><Link href="/guias/csca-quimica">Química</Link>. Revisa estructura atómica, enlaces, cálculos con moles y reacciones químicas. Practica el balanceo de ecuaciones antes de calcular cuánto producto se forma.</p>
+        <h2>¿Cómo empezar a prepararte?</h2>
+        <p>Resuelve el <Link href={inicio}>diagnóstico gratuito del CSCA</Link> y revisa las respuestas explicadas. Si entendiste el problema pero te faltó una fórmula, vuelve al ejemplo resuelto de la guía. Si te detuvo el inglés, anota el término junto con un ejercicio donde se use.</p>
       </div>
+      <Seccion titulo="Examen diagnóstico CSCA"
+        texto="Identifica qué materia necesita más atención antes de armar tu plan de estudio."
+        productos={diagnostico ? [{ ...diagnostico, tipoProducto: "simulador" }] : []} />
       <Seccion titulo="Guías de estudio CSCA 2027"
         texto="Estudia un ejemplo resuelto, cubre la solución e inténtalo por tu cuenta. Al terminar cada materia, pon a prueba lo aprendido con los exámenes del PDF."
         productos={guias.filter(p => p.examen === "CSCA").map(p => ({ ...p, tipoProducto: "guia" }))} />
       <Seccion titulo="Practica en inglés con el reloj en marcha"
         texto="Resuelve el primer simulador de tu materia y revisa los errores. Reserva el segundo para comprobar si puedes aplicar lo aprendido a preguntas nuevas."
         productos={examenes.filter(p => p.tipo !== "Diagnostico").map(p => ({ ...p, tipoProducto: "simulador" }))} />
+      <Seccion titulo="Paquetes de simuladores CSCA"
+        texto="Si ya repasaste la teoría, practica con el paquete de seis simuladores. Incluye 444 preguntas en inglés con explicaciones."
+        productos={paquetes.filter(p => p.examen === "CSCA").map(p => ({ ...p, tipoProducto: "paquete" }))} />
       <div className={styles["blog-container"]}>
-        <h2>¿Te conviene la guía completa o el paquete?</h2>
-        <p>Si quieres repasar la teoría y practicar las tres materias, la <Link href="/guias/csca">Guía Completa CSCA 2027</Link> incluye los seis simuladores. Con esa compra ya tienes acceso a todos ellos.</p>
-        {paquete && <p>Si ya tienes tus apuntes y quieres concentrarte en resolver preguntas, elige el <Link href={`/paquetes/${paquete.slug}`}>paquete de seis simuladores CSCA</Link>. Podrás revisar tus resultados y consultar la explicación de cada respuesta.</p>}
-        <p><Link href={inicio}>{diagnostico ? "Comenzar mi diagnóstico gratuito" : "Ver los simuladores CSCA"}</Link></p>
+        <h2>¿Necesitas también el material de estudio?</h2>
+        <p>La <Link href="/guias/csca">Guía Completa CSCA 2027</Link> reúne las tres materias y ya incluye los seis simuladores. Puedes estudiar cada tema, resolver las prácticas del PDF y medir tu avance en línea sin comprar el paquete por separado.</p>
       </div>
       <Footer />
     </>

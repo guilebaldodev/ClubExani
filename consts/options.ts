@@ -134,6 +134,11 @@ export const AREAS_POR_EXAMEN = {
   "Contabilidad",
   "Turismo"
 ],
+  CSCA: [
+    "Mathematics",
+    "Physics",
+    "Chemistry"
+  ],
   "ENARM": [
     "Medicina Interna y derivados",
     "Pediatría",

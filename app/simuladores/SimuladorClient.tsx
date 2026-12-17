@@ -81,6 +81,7 @@ const ordenarExamenes = (a: string, b: string) =>
 const prioridadProducto = (
   producto: ProductoCatalogo
 ) => {
+  if (producto.tipoProducto === "simulador" && producto.tipo === "Diagnostico") return -1;
   const orden = ORDEN_CATALOGO[producto.examen] ?? [];
   const indice = orden.indexOf(producto.slug);
 

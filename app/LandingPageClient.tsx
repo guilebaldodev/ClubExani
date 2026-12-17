@@ -13,9 +13,13 @@ import { EXACER_GENERALES, EXACER_AREAS, EXACER_PAQUETES } from "@/consts/catalo
 type Producto = { _id: string; totalPreguntas?: number; slug?: string; titulo: string; imagen: string; precio: number; precio_descuento?: number | null; tipo?: string; examen: string };
 const destacados = ["paquete-3-simuladores-exani-iii", "paquete-7-simuladores-exani-iii", "paquete-3-simuladores-acredita-bach-nem", "paquete-10-simuladores-acredita-bach-nem", ...EXACER_PAQUETES];
 
+const esDiagnostico = (p: Producto) =>
+  p.slug?.endsWith("-diagnostico") || /^diagn[oó]stico$/i.test(p.tipo ?? "");
+
 function Productos({ items, ruta, pista }: { items: Producto[]; ruta: string; pista?: React.Ref<HTMLDivElement> }) {
   return <div ref={pista} className={pista ? styles.pista : `${styles["product-grid"]} ${ruta === "paquetes" ? styles["package-grid"] : ""}`}>{items.map(p => {
-    const descuento = typeof p.precio_descuento === "number" && p.precio_descuento >= 0 && p.precio_descuento < p.precio;
+    const gratis = ruta === "simuladores" && esDiagnostico(p);
+    const descuento = !gratis && typeof p.precio_descuento === "number" && p.precio_descuento >= 0 && p.precio_descuento < p.precio;
     return <Link key={p._id} href={`/${ruta}/${p.slug || p._id}`} className={`${styles["product-card"]} ${ruta === "guias" ? styles["guide-card"] : styles["sim-card"]}`}>
       {descuento && (
         <span className={styles.descuento}>
@@ -23,7 +27,7 @@ function Productos({ items, ruta, pista }: { items: Producto[]; ruta: string; pi
         </span>
       )}
       <img src={p.imagen} alt={p.titulo} loading="lazy" />
-      <div className={styles["product-info"]}><h3>{p.titulo}</h3><div className={styles["product-price"]}>{descuento && <del>${p.precio}</del>} <strong>${descuento ? p.precio_descuento : p.precio}</strong> <small>MXN</small></div><span className={styles["product-button"]}>Ver detalles</span></div>
+      <div className={styles["product-info"]}><h3>{p.titulo}</h3><div className={styles["product-price"]}>{gratis ? <strong>Gratis</strong> : <>{descuento && <del>${p.precio}</del>} <strong>${descuento ? p.precio_descuento : p.precio}</strong> <small>MXN</small></>}</div><span className={styles["product-button"]}>Ver detalles</span></div>
     </Link>;
   })}</div>;
 }
@@ -32,7 +36,7 @@ function Carrusel({ items, ruta, examen }: { items: Producto[]; ruta: string; ex
   const pista = useRef<HTMLDivElement>(null);
   const [inicio, setInicio] = useState(true);
   const [fin, setFin] = useState(true);
-  const etiqueta = ruta === "paquetes" ? "Paquetes de simuladores" : (ruta === "guias" ? "Guías de " : "Simuladores de ") + examen;
+  const etiqueta = ruta === "paquetes" ? "Paquetes de simuladores, fila " + examen : (ruta === "guias" ? "Guías de " : "Simuladores de ") + examen;
 
   useEffect(() => {
     const fila = pista.current;
@@ -72,7 +76,9 @@ function Carrusel({ items, ruta, examen }: { items: Producto[]; ruta: string; ex
 }
 
 function Carruseles({ items, ruta }: { items: Producto[]; ruta: string }) {
-  const examenes = Array.from(new Set(items.map(p => p.examen))).sort(ordenarExamenes);
+  const examenes = Array.from(new Set(items.map(p => p.examen))).sort((a, b) =>
+    Number(a === "CSCA") - Number(b === "CSCA") || ordenarExamenes(a, b)
+  );
   return examenes.map(examen => (
     <Carrusel key={examen} examen={examen} ruta={ruta}
       items={items.filter(p => p.examen === examen)} />
@@ -91,15 +97,16 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
   ];
   const ordenar = (items: Producto[], slugs: string[]) => slugs.flatMap(slug => items.filter(p => p.slug === slug));
   const posicion = (p: Producto) => {
+    if (esDiagnostico(p)) return -1;
     const indice = ordenSimuladores.indexOf(p.slug ?? "");
     return indice < 0 ? ordenSimuladores.length : indice;
   };
-  const simsDestacados = simuladores
-    .filter(p => !p.slug?.endsWith("-diagnostico") && !/^diagn[oó]stico$/i.test(p.tipo ?? ""))
+  const simsDestacados = [...simuladores]
     .sort((a, b) => posicion(a) - posicion(b));
   const diagnosticoCSCA = simuladores.find(p => p.examen === "CSCA" && p.tipo === "Diagnostico")?.slug;
   const guiasDestacadas = [...guias].reverse().sort(generalesPrimero);
-  const paquetesDestacados = [...ordenar(paquetes, destacados), ...paquetes.filter(p => p.examen === "CSCA")];
+  const paquetesDestacados = [...ordenar(paquetes, destacados), ...paquetes.filter(p => !destacados.includes(p.slug ?? ""))];
+  const mitad = Math.ceil(paquetesDestacados.length / 2);
   return (
     <>
       <Header></Header>
@@ -256,7 +263,8 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
           </section>
           {paquetesDestacados.length > 0 && <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Paquetes de simuladores</h2><Link href="/simuladores">Ver catálogo →</Link></div>
-            <Carrusel examen="Todos" items={paquetesDestacados} ruta="paquetes" />
+            <Carrusel examen="1" items={paquetesDestacados.slice(0, mitad)} ruta="paquetes" />
+            {mitad < paquetesDestacados.length && <Carrusel examen="2" items={paquetesDestacados.slice(mitad)} ruta="paquetes" />}
           </section>}
 
 

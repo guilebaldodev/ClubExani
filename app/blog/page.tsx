@@ -35,8 +35,8 @@ const blogPosts = [
   {
     id: "csca",
     category: "CSCA",
-    title: "¡Estudia en China! Cómo prepararte para el CSCA 2027",
-    description: "Prueba una pregunta en inglés y descubre cómo preparar Matemáticas, Física y Química con las guías y simuladores de Simulandum.",
+    title: "CSCA 2027: guía del examen de ingreso a universidades en China",
+    description: "Conoce qué evalúa el CSCA, en qué idioma puedes presentarlo y cómo preparar Matemáticas, Física y Química con Simulandum.",
     image: "/landing/csca-blog.jpg",
     link: "/blog/csca",
   },

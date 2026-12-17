@@ -16,6 +16,7 @@ export const ORDEN_EXAMENES = [
   "Acredita-Bach",
   "EXANI III",
   "EXACER",
+  "CSCA",
 ];
 
 export const ORDEN_CATALOGO: Record<string, string[]> = {
