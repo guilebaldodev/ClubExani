@@ -97,9 +97,9 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
   const simsDestacados = simuladores
     .filter(p => !p.slug?.endsWith("-diagnostico") && !/^diagn[oó]stico$/i.test(p.tipo ?? ""))
     .sort((a, b) => posicion(a) - posicion(b));
-  const simsExacer = simuladores.filter(p => p.examen === "EXACER");
+  const diagnosticoCSCA = simuladores.find(p => p.examen === "CSCA" && p.tipo === "Diagnostico")?.slug;
   const guiasDestacadas = [...guias].reverse().sort(generalesPrimero);
-  const paquetesDestacados = ordenar(paquetes, destacados);
+  const paquetesDestacados = [...ordenar(paquetes, destacados), ...paquetes.filter(p => p.examen === "CSCA")];
   return (
     <>
       <Header></Header>
@@ -109,7 +109,7 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
             <div className={styles["landing-hero-texts"]}>
               <h3>Simula, aprende y avanza.</h3>
               <h1>Prepárate para tu examen
-                <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span><span>EXACER</span></span>
+                <span className={styles["exam-rotation"]}><span>EXANI-III</span><span>ACREDITA-BACH NEM</span><span>EXACER</span><span>CSCA</span></span>
               </h1>
               <p>Estudia con guías por área, practica con simuladores en línea y descubre qué temas necesitas reforzar.</p>
               <div className={styles["landing-hero-buttons"]}>
@@ -206,8 +206,10 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
 
               {[
                 { nombre: "EXACER", imagen: "/landing/exacer.webp", descripcion: "El Colegio de Bachilleres te permite acreditar la preparatoria mediante siete evaluaciones parciales." },
-                { nombre: "CSCA", imagen: "/landing/csca.png", descripcion: "Preparación para el examen de ingreso a licenciaturas en China dirigido a estudiantes internacionales." },
-              ].map(examen => (
+                { nombre: "CSCA", imagen: "/landing/csca.png", descripcion: "¡Estudia en China! Prepárate para el CSCA con guías y simuladores en inglés." },
+              ].map(examen => {
+                const sims = simuladores.filter(p => p.examen === examen.nombre);
+                return (
                 <div key={examen.nombre} className={styles["examen-option"]}>
                   <div className={styles["examen-img"]}>
                     <Image
@@ -220,22 +222,22 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
                   </div>
                   <div className={styles["examen-info"]}>
                     <div><h3>{examen.nombre}</h3><p>{examen.descripcion}</p></div>
-                    {examen.nombre === "EXACER" ? (
+
                       <div>
-                        {simsExacer.length > 0 && (
+                        {sims.length > 0 && (
                           <div className={styles["examen-meta"]}>
-                            <span>{simsExacer.length} simuladores</span> | <span>{simsExacer.reduce((sum, p) => sum + (p.totalPreguntas ?? 0), 0)} reactivos</span>
+                            <span>{sims.length} simuladores</span> | <span>{sims.reduce((sum, p) => sum + (p.totalPreguntas ?? 0), 0)} reactivos</span>
                           </div>
                         )}
                         <div className={styles["exam-actions"]}>
-                          <Link href="/guias?examen=EXACER" className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
-                          <Link href="/simuladores?examen=EXACER" className={styles["examen-boton"]}>Ver simuladores</Link>
+                          <Link href={`/guias?examen=${examen.nombre}`} className={`${styles["examen-boton"]} ${styles["guide-button"]}`}>Ver guías</Link>
+                          <Link href={`/simuladores?examen=${examen.nombre}`} className={styles["examen-boton"]}>Ver simuladores</Link>
                         </div>
                       </div>
-                    ) : (<div><span className={`${styles["examen-boton"]} ${styles["grey"]} ${styles["future-label"]}`}>Próximamente</span></div>)}
                   </div>
                 </div>
-              ))}
+                );
+              })}
 
             </div>
           </div>
@@ -246,7 +248,7 @@ const LandingPage = ({ guias, simuladores, paquetes }: {
           </section>
           <section className={styles["diagnostic-strip"]}>
             <div><h2>Comienza con un diagnóstico gratuito</h2><p>Evalúa tus conocimientos sin registrarte.</p></div>
-            <div className={styles["diagnostic-links"]}><Link href="/simuladores/acredita-bach-nem-diagnostico">ACREDITA-BACH NEM</Link><Link href="/simuladores/exani-iii-diagnostico">EXANI-III</Link><Link href="/simuladores/exacer-diagnostico">EXACER</Link></div>
+            <div className={styles["diagnostic-links"]}><Link href="/simuladores/acredita-bach-nem-diagnostico">ACREDITA-BACH NEM</Link><Link href="/simuladores/exani-iii-diagnostico">EXANI-III</Link><Link href="/simuladores/exacer-diagnostico">EXACER</Link>{diagnosticoCSCA && <Link href={`/simuladores/${diagnosticoCSCA}`}>CSCA</Link>}</div>
           </section>
           <section className={styles["catalog-section"]}>
             <div className={styles["section-heading"]}><h2>Simuladores en línea</h2><Link href="/simuladores">Ver todos →</Link></div>

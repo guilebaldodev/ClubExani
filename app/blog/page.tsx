@@ -32,6 +32,14 @@ const blogPosts = [
     image: "/landing/bg2.webp",
     link: "/blog/exacer",
   },
+  {
+    id: "csca",
+    category: "CSCA",
+    title: "¡Estudia en China! Cómo prepararte para el CSCA 2027",
+    description: "Prueba una pregunta en inglés y descubre cómo preparar Matemáticas, Física y Química con las guías y simuladores de Simulandum.",
+    image: "/landing/csca-blog.jpg",
+    link: "/blog/csca",
+  },
 ];
 
 const Blog = () => {
@@ -87,4 +95,4 @@ const Blog = () => {
 };
 
 export default Blog;
-export const metadata = metadataPagina({ title: "Blog de preparación para exámenes", description: "Información sobre EXANI-III, ACREDITA-BACH NEM y EXACER COLBACH: estructura, convocatorias y estrategias de estudio.", path: "/blog" });
+export const metadata = metadataPagina({ title: "Blog de preparación para exámenes", description: "Información sobre EXANI-III, ACREDITA-BACH NEM, EXACER COLBACH y CSCA: estructura, convocatorias y estrategias de estudio.", path: "/blog" });
