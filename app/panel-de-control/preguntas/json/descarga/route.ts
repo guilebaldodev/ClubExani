@@ -20,6 +20,7 @@ export async function GET(req: Request) {
     const simulador = id ? await Simulador.findOne({_id:id, examen},"titulo") : null
     if (id && !simulador) return error("El simulador no pertenece al examen.",404)
     const filtro = {
+      archivada: { $ne: true },
       ...(id ? { simuladores: id } : { examen }),
       ...(area ? {area} : {})
     }
@@ -39,3 +40,4 @@ export async function GET(req: Request) {
     return error("No se pudo exportar el banco de preguntas.",500)
   }
 }
+

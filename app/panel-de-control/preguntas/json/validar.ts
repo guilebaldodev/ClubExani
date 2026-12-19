@@ -1,4 +1,4 @@
-export type Destino = { id: string; titulo: string; examen: string; areas: string[]; cantidad: number }
+export type Destino = { id: string; titulo: string; examen: string; areas: string[]; cantidad: number; revision: string }
 export const limite = 500000
 
 function texto(valor: unknown, campo: string) {
@@ -78,3 +78,4 @@ export function validar(raw: string, areas: string[]) {
     } catch (e) { throw Error("Reactivo " + (i+1) + ": " + (e as Error).message) }
   })
 }
+

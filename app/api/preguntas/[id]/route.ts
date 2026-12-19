@@ -1,41 +1,20 @@
-import { connectDB } from "@/app/utils/mongoose";
-import { NextResponse } from "next/server";
-import mongoose from "mongoose";
-import Pregunta from "@/models/Pregunta";
-import Simulador from "@/models/Simulador";
+import { NextResponse } from "next/server"
+import { esAdmin } from "@/app/panel-de-control/preguntas/json/datos"
+import { retirarSeleccion } from "@/app/panel-de-control/preguntas/json/banco"
+import { idValido, Conflicto } from "@/app/panel-de-control/preguntas/json/banco-plan"
+import { revalidatePath } from "next/cache"
 
-
-
-export async function DELETE(
-  req: Request,
-  context: any
-) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await connectDB();
-
-    const { id } = await context.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return NextResponse.json({ error: "ID inválido" }, { status: 400 });
-    }
-
-    const pregunta = await Pregunta.findById(id);
-    if (!pregunta) {
-      return NextResponse.json({ error: "Pregunta no encontrada" }, { status: 404 });
-    }
-
-    for (const simuladorId of pregunta.simuladores) {
-      await Simulador.findByIdAndUpdate(simuladorId, {
-        $inc: { contador: -1 },
-      });
-    }
-
-    await Pregunta.findByIdAndDelete(id);
-
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error("Error al eliminar pregunta:", error);
-    return NextResponse.json({ error: "Error del servidor" }, { status: 500 });
+    if (!(await esAdmin())) return NextResponse.json({ error: "Sin permiso" }, { status: 403 })
+    const { id } = await params
+    if (!idValido(id)) return NextResponse.json({ error: "ID inválido" }, { status: 400 })
+    await retirarSeleccion([id])
+    revalidatePath("/panel-de-control/preguntas/json", "layout")
+    revalidatePath("/panel-de-control/simuladores")
+    revalidatePath("/simuladores", "layout")
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Conflicto ? e.message : "Error al eliminar pregunta" }, { status: e instanceof Conflicto ? 409 : 500 })
   }
 }
-

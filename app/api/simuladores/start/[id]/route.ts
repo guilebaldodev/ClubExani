@@ -49,7 +49,8 @@ export async function POST(
     // Comprobar que existan preguntas.
     const questions = await Pregunta.find({
       simuladores: id,
-    }).select("_id contenidoHTML respuestas resumen");
+      archivada: { $ne: true },
+    }).select("_id contenidoHTML respuestas resumen").readConcern("snapshot");
 
     if (questions.length === 0) {
       return NextResponse.json(
@@ -111,3 +112,4 @@ export async function POST(
     );
   }
 }
+

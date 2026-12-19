@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@/app/utils/mongoose";
+import { esAdmin } from "@/app/panel-de-control/preguntas/json/datos";
 import Pregunta from "@/models/Pregunta";
 
 export async function GET(req: Request) {
   try {
-    await connectDB();
+    if (!(await esAdmin())) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
 
     const { searchParams } = new URL(req.url);
 
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     const examen = searchParams.get("examen");
     const simulador = searchParams.get("simulador");
 
-    const filtros: any = {};
+    const filtros: any = { archivada: { $ne: true } };
 
     if (titulo) {
       filtros.contenidoHTML = { $regex: titulo, $options: "i" };
@@ -66,7 +66,11 @@ export async function GET(req: Request) {
 export async function POST(req:Request){
   try {
 
+    if (!(await esAdmin())) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
     const body= await req.json()
+    // Las asociaciones se crean mediante las rutas administrativas transaccionales.
+    body.simuladores = [];
+    body.archivada = false;
 
 
     const indexCorrecto=parseInt(body.respuestaCorrecta)

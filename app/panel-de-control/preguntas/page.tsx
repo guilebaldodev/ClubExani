@@ -4,7 +4,7 @@ import Image from "next/image";
 import styles from "./questions.module.css";
 import dataStyles from "@/app/ui/admin/DataTable.module.css";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pregunta } from "@/types/pregunta";
 import Select, { SingleValue } from "react-select";
 import { SelectOption } from "@/types/shared";
@@ -31,6 +31,25 @@ const QuestionsPage = () => {
   const [total, setTotal] = useState(0);
   const [menu, setMenu] = useState<string | null>(null);
   const limit = 10;
+  const ultimaSolicitud = useRef(0);
+  const [cargando, setCargando] = useState(true);
+  const [seleccionadas, setSeleccionadas] = useState<string[]>([]);
+  const [eliminando, setEliminando] = useState(false);
+  const [simuladores, setSimuladores] = useState<SelectOption[]>([]);
+  const visibles = preguntas.map(p => p._id);
+  const todasMarcadas = visibles.length > 0 && visibles.every(id => seleccionadas.includes(id));
+
+  useEffect(() => {
+    fetch("/api/simuladores/all")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => setSimuladores(data.simuladores.map((s: { _id: string; titulo: string; examen: string }) => ({value:s._id,label:s.examen + " · " + s.titulo}))))
+      .catch(() => toast.error("No se pudieron cargar los simuladores"));
+  }, []);
+
+  function marcar(id: string, checked: boolean) {
+    setSeleccionadas(prev => checked ? [...new Set([...prev,id])] : prev.filter(x => x !== id));
+  }
+
 
   const [filtroAsignado, setFiltroAsignado] =
     useState<SingleValue<SelectOption>>(null);
@@ -42,6 +61,8 @@ const QuestionsPage = () => {
     useState<SingleValue<SelectOption>>(null);
 
   const fetchPreguntas = async () => {
+    const solicitud = ++ultimaSolicitud.current;
+    setCargando(true);
     try {
       const queryParams = new URLSearchParams({
         page: page.toString(),
@@ -62,12 +83,33 @@ const QuestionsPage = () => {
 
       if (!res.ok) throw new Error();
 
+      if (solicitud !== ultimaSolicitud.current) return;
       setPreguntas(data.preguntas);
       setTotalPages(data.pages);
       setTotal(data.total);
     } catch (error) {
-      toast.error("Error al cargar las preguntas");
-    }
+      if (solicitud === ultimaSolicitud.current) { setPreguntas([]); toast.error("Error al cargar las preguntas"); }
+    } finally { if (solicitud === ultimaSolicitud.current) setCargando(false); }
+  };
+
+  const eliminarSeleccionadas = async () => {
+    if (eliminando || !seleccionadas.length) return;
+    const destino = filtroSimulador?.value;
+    const alcance = destino ? "solo de " + filtroSimulador?.label : "de todos los simuladores a los que pertenezcan";
+    if (prompt(`Retirar ${seleccionadas.length} preguntas ${alcance}. Se conservarán los documentos históricos. Escribe ELIMINAR para confirmar.`) !== "ELIMINAR") return;
+    setEliminando(true);
+    try {
+      const res = await fetch("/api/preguntas/eliminar-masivo", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({questionIds: seleccionadas, simulatorId: destino, confirmacion:"ELIMINAR"})
+      });
+      const data = await res.json();
+      if (!res.ok) throw Error(data.error || "Error al retirar preguntas");
+      toast.success(data.eliminadas + " preguntas retiradas.");
+      setSeleccionadas([]);
+      if (page !== 1) setPage(1); else await fetchPreguntas();
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setEliminando(false); }
   };
 
   const deleteQuestion = async (questionId: string) => {
@@ -92,6 +134,7 @@ const QuestionsPage = () => {
   };
 
   useEffect(() => {
+    setSeleccionadas([]);
     fetchPreguntas();
   }, [
     busqueda,
@@ -132,7 +175,7 @@ const QuestionsPage = () => {
       {showConfirm && (
         <ConfirmDeleteModal
           title="¿Eliminar pregunta?"
-          message="Esta acción no se puede deshacer."
+          message="La pregunta se retirará de todos los simuladores; se conservará para resultados históricos."
           onConfirm={async () => {
             const success = await deleteQuestion(showConfirm);
             if (success) {
@@ -303,23 +346,27 @@ const QuestionsPage = () => {
               }}
               isClearable
             ></Select>
-            {/* 
-                <Select 
-                placeholder="Filtrar por simulador"
-                options={}
-                value={filtroAsignado}
-                          onChange={(op) =>{
-                  setFiltroOrigen(op)
-                  setPage(1)
-                }}
-                isClearable
-                ></Select> */}
+            <Select
+              placeholder="Filtrar por simulador"
+              options={simuladores}
+              value={filtroSimulador}
+              onChange={(op) => { setSimulador(op); setPage(1); }}
+              isClearable
+              isDisabled={eliminando}
+            />
+            <button disabled={cargando || eliminando || !seleccionadas.length} onClick={eliminarSeleccionadas}
+              style={{color:"#a82020", padding:"8px", cursor:"pointer"}}>
+              Eliminar selección ({seleccionadas.length})
+            </button>
           </div>
 
           <div className={dataStyles["admin-table"]}>
             <table>
               <thead>
                 <tr>
+                  <th><input type="checkbox" aria-label="Seleccionar todas las preguntas de esta página"
+                    checked={todasMarcadas} disabled={cargando || eliminando || !visibles.length}
+                    onChange={e => setSeleccionadas(prev => e.target.checked ? [...new Set([...prev,...visibles])] : prev.filter(id => !visibles.includes(id)))} /></th>
                   <th>Id</th>
                   <th>Pregunta</th>
                   <th>Origen</th>
@@ -331,6 +378,9 @@ const QuestionsPage = () => {
               <tbody>
                 {preguntas.map((pregunta, index) => (
                   <tr key={pregunta._id}>
+                    <td><input type="checkbox" aria-label={"Seleccionar pregunta " + pregunta.resumen}
+                      checked={seleccionadas.includes(pregunta._id)} disabled={cargando || eliminando}
+                      onChange={e => marcar(pregunta._id,e.target.checked)} /></td>
                     <td>{(page - 1) * limit + index + 1}</td>
                     <td>{pregunta.resumen}</td>
                     <td>{pregunta.origen}</td>
@@ -447,3 +497,4 @@ const QuestionsPage = () => {
 };
 
 export default QuestionsPage;
+

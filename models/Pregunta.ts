@@ -21,6 +21,7 @@ const PreguntaSchema = new Schema({
       explicacion: { type: String, required: true }
     }
   ],
+  archivada: { type: Boolean, default: false },
   simuladores: [{ type: Schema.Types.ObjectId, ref: "Simulador" }],
 }, {
   timestamps: true
@@ -28,3 +29,4 @@ const PreguntaSchema = new Schema({
 
 const Pregunta = models.Pregunta || model("Pregunta", PreguntaSchema);
 export default Pregunta;
+
