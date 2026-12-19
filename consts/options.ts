@@ -1,3 +1,4 @@
+
 import { SelectOption } from "@/types/simulador";
 
 export const EXAMENES = [
@@ -7,7 +8,8 @@ export const EXAMENES = [
   "Acredita-Bach",
   "EXACER",
   "CSCA",
-  "AFORE",
+  "ECAP",
+  "RECAP",
   "USICAMM",
   "UNAM",
   "IPN",
@@ -25,12 +27,10 @@ export const EXAMENES = [
 
 export type Examen = (typeof EXAMENES)[number];
 
-
 export const examenOptions = EXAMENES.map((examen) => ({
   value: examen,
   label: examen,
 })) satisfies SelectOption[];
-
 
 export const tipoOptions: SelectOption[] = [
   { value: "Completo", label: "Completo" },
@@ -43,14 +43,10 @@ export const imageOptions: SelectOption[] = [
   { value: "Respuesta", label: "Respuesta" },
 ];
 
-
-
 export const ImagenOptions: SelectOption[] = [
   { value: "Pregunta", label: "Pregunta" },
   { value: "Respuesta", label: "Respuesta" },
 ];
-
-
 
 export const AsignadoOptions: SelectOption[] = [
   { value: "Asignada", label: "Asignada" },
@@ -61,7 +57,6 @@ export const OrigenOptions: SelectOption[] = [
   { value: "Examen", label: "Examen" },
   { value: "IA", label: "IA" },
 ];
-
 
 export const dificultadOptions: SelectOption[] = [
   { value: "Facil", label: "Facil" },
@@ -78,15 +73,10 @@ export const PlanOptions: SelectOption[] = [
   { value: "34900", label: "Elite" },
 ];
 
-
 export const PaidOptions: SelectOption[] = [
   { value: "paid", label: "Paid" },
   { value: "paid", label: "Unpaid" },
 ];
-
-
-
-
 
 export type QuestionTemplate = {
   id: string;
@@ -102,10 +92,6 @@ export type QuestionTemplate = {
   };
 };
 
-
-
-
-
 export const AREAS_POR_EXAMEN = {
   "EXANI III": [
     "Metodología de la investigación",
@@ -113,31 +99,43 @@ export const AREAS_POR_EXAMEN = {
     "Redacción indirecta",
     "Pensamiento matemático"
   ],
-"Acredita-Bach": [
-  "Pensamiento Matemático",
-  "Cultura Digital",
-  "Conciencia Histórica",
-  "Humanidades",
-  "Ciencias Naturales, Experimentales y Tecnología",
-  "Lengua y Comunicación",
-  "Ciencias Sociales"
-],
-"EXACER": [
-  "Matemáticas",
-  "Humanidades",
-  "Ciencias Experimentales",
-  "Comunicación",
-  "Ciencias Sociales",
-  "Introducción al Trabajo",
-  "Recursos Humanos",
-  "Informática",
-  "Contabilidad",
-  "Turismo"
-],
-  CSCA: [
+  "Acredita-Bach": [
+    "Pensamiento Matemático",
+    "Cultura Digital",
+    "Conciencia Histórica",
+    "Humanidades",
+    "Ciencias Naturales, Experimentales y Tecnología",
+    "Lengua y Comunicación",
+    "Ciencias Sociales"
+  ],
+  "EXACER": [
+    "Matemáticas",
+    "Humanidades",
+    "Ciencias Experimentales",
+    "Comunicación",
+    "Ciencias Sociales",
+    "Introducción al Trabajo",
+    "Recursos Humanos",
+    "Informática",
+    "Contabilidad",
+    "Turismo"
+  ],
+  "CSCA": [
     "Mathematics",
     "Physics",
     "Chemistry"
+  ],
+  "ECAP": [
+    "Marco normativo del Sistema de Ahorro para el Retiro",
+    "Cuenta individual",
+    "Servicios a los usuarios de los Sistemas de Ahorro para el Retiro",
+    "Sociedades de inversión"
+  ],
+  "RECAP": [
+    "Marco normativo del Sistema de Ahorro para el Retiro",
+    "Cuenta individual",
+    "Servicios a los usuarios de los Sistemas de Ahorro para el Retiro",
+    "Sociedades de inversión"
   ],
   "ENARM": [
     "Medicina Interna y derivados",
