@@ -454,7 +454,7 @@ const Simuladores = () => {
 >
   Editar
 </button>
-                        <button onClick={() => { window.location.href = "/panel-de-control/preguntas/json/importar?simulador=" + s._id; }}>Gestionar preguntas</button>
+                        <button onClick={() => { window.location.href = "/panel-de-control/preguntas/json/eliminar?simulador=" + s._id; }}>Gestionar preguntas</button>
 
                         <button
                           onClick={() => {

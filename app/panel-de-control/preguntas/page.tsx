@@ -96,7 +96,7 @@ const QuestionsPage = () => {
     if (eliminando || !seleccionadas.length) return;
     const destino = filtroSimulador?.value;
     const alcance = destino ? "solo de " + filtroSimulador?.label : "de todos los simuladores a los que pertenezcan";
-    if (prompt(`Retirar ${seleccionadas.length} preguntas ${alcance}. Se conservarán los documentos históricos. Escribe ELIMINAR para confirmar.`) !== "ELIMINAR") return;
+    if (prompt(`Retirar ${seleccionadas.length} preguntas ${alcance}. Se conservarán los documentos históricos; las preguntas sin uso podrán eliminarse definitivamente si elegiste un simulador. Escribe ELIMINAR para confirmar.`) !== "ELIMINAR") return;
     setEliminando(true);
     try {
       const res = await fetch("/api/preguntas/eliminar-masivo", {
@@ -290,6 +290,7 @@ const QuestionsPage = () => {
               Filtros
             </button> */}
               <Link href="/panel-de-control/preguntas/json/importar" style={{ color: "#0056d2", fontWeight: 600, padding: "10px" }}>Importar JSON</Link>
+              <Link href="/panel-de-control/preguntas/json/eliminar" style={{ color: "#ae2938", fontWeight: 600, padding: "10px" }}>Eliminar preguntas</Link>
               <Link href="/panel-de-control/preguntas/json/exportar" style={{ color: "#0056d2", fontWeight: 600, padding: "10px" }}>Exportar JSON</Link>
               <Link href={"/panel-de-control/crear-pregunta"}>
                 <button>

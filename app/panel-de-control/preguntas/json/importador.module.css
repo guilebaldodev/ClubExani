@@ -32,3 +32,27 @@
 .explicaciones > div { margin-top:.6rem; padding:.6rem .85rem; border-left:3px solid #cbd5e1; overflow-x:auto }
 .explicaciones > .correcta { background:#e3f8ec; border-color:#168052; color:#105038 }
 .explicaciones img { max-width:min(100%,360px) }
+
+
+/* Misma tarjeta y controles del importador, con acciones destructivas visibles. */
+.barra .checkBanco { display:flex; align-items:center; gap:.65rem; flex:1 1 auto }
+.barra .checkBanco input { width:auto; margin:0; accent-color:#0056d2 }
+.barra .peligro { background:#ae2938; color:white; border-color:#ae2938 }
+.listaBanco { border:1px solid #dae2ec; border-radius:8px; overflow:hidden }
+.filaBanco { display:flex; align-items:flex-start; gap:1rem; padding:.85rem; border-bottom:1px solid #dae2ec }
+.filaBanco:last-child { border-bottom:0 }
+.filaBanco > input { margin:.35rem 0 0; accent-color:#0056d2; flex-shrink:0 }
+.reactivoBanco { flex:1; min-width:0; font-size:.9rem }
+.reactivoBanco small { display:block; margin-top:.3rem; color:#475569 }
+.reactivoBanco details { padding:.5rem .75rem; margin-top:.5rem; font-size:.88rem }
+.reactivoBanco details img { max-width:100% }
+.borrarBanco { border:1px solid #d6a2a8; border-radius:8px; color:#ae2938; background:white; padding:.5rem .7rem; cursor:pointer; align-self:center }
+.borrarBanco:disabled { opacity:.45; cursor:default }
+.confirmarBanco { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.45); display:grid; place-items:center; padding:1rem }
+.confirmarBanco > div { width:min(100%,480px); max-height:90vh; overflow:auto; background:white; border-radius:10px; padding:1.25rem; box-shadow:0 12px 30px #0003 }
+.confirmarBanco p { margin:.75rem 0; line-height:1.5 }
+.confirmarBanco .barra { justify-content:flex-end; margin-bottom:0 }
+@media(max-width:650px) {
+  .filaBanco { gap:.6rem; flex-wrap:wrap }
+  .filaBanco .borrarBanco { margin-left:auto }
+}

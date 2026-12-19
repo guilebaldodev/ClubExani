@@ -21,6 +21,7 @@ const PreguntaSchema = new Schema({
       explicacion: { type: String, required: true }
     }
   ],
+  conservarHistorial: { type: Boolean, default: false },
   archivada: { type: Boolean, default: false },
   simuladores: [{ type: Schema.Types.ObjectId, ref: "Simulador" }],
 }, {

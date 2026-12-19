@@ -71,6 +71,7 @@ export async function POST(req:Request){
     // Las asociaciones se crean mediante las rutas administrativas transaccionales.
     body.simuladores = [];
     body.archivada = false;
+    body.conservarHistorial = false;
 
 
     const indexCorrecto=parseInt(body.respuestaCorrecta)

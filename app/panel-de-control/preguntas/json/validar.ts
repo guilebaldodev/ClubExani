@@ -1,4 +1,4 @@
-export type Destino = { id: string; titulo: string; examen: string; areas: string[]; cantidad: number; revision: string }
+export type Destino = { id: string; titulo: string; examen: string; areas: string[]; cantidad: number }
 export const limite = 500000
 
 function texto(valor: unknown, campo: string) {

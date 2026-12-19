@@ -1,6 +1,7 @@
 import { connectDB } from "@/app/utils/mongoose";
 import Pregunta from "@/models/Pregunta";
 import Simulador from "@/models/Simulador";
+import { esAdmin } from "@/app/panel-de-control/preguntas/json/datos";
 import { simuladorSchema } from "@/schemas/simuladorSchema";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
@@ -144,7 +145,7 @@ export async function DELETE(
   { params }: RouteContext
 ) {
   try {
-    await connectDB();
+    if (!(await esAdmin())) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
 
     const { id } = await params;
 
@@ -155,21 +156,20 @@ export async function DELETE(
       );
     }
 
-    const simulador = await Simulador.findById(id);
-
-    if (!simulador) {
-      return NextResponse.json(
-        { error: "Simulador no encontrado" },
-        { status: 404 }
+    const eliminado = await mongoose.connection.transaction(async session => {
+      const simulador = await Simulador.findById(id).session(session);
+      if (!simulador) return false;
+      // Si una pregunta se reutiliza después, conservar el posible historial
+      // de este simulador aunque ya no figure entre sus asociaciones.
+      await Pregunta.updateMany(
+        { simuladores: id },
+        { $pull: { simuladores: id }, $set: { conservarHistorial: true } },
+        { session }
       );
-    }
-
-    await Simulador.findByIdAndDelete(id);
-
-    await Pregunta.updateMany(
-      { simuladores: id },
-      { $pull: { simuladores: id } }
-    );
+      await Simulador.findByIdAndDelete(id, { session });
+      return true;
+    });
+    if (!eliminado) return NextResponse.json({ error: "Simulador no encontrado" }, { status: 404 });
 
     return NextResponse.json({ ok: true });
 
