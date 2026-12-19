@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 import { guardar } from "./guardar"
 import Exportar from "./Exportar"
+import Eliminar from "./Eliminar"
 import Reactivo from "@/app/ui/course/Reactivo"
 import MathQuestion from "@/app/ui/shared/RenderHtml"
 import styles from "@/app/plataforma/simulador/simulator.module.css"
@@ -13,8 +14,10 @@ import { formato, validar, limite, type Destino } from "./validar"
 
 export default function Importador({ destinos, children }: { destinos: Destino[]; children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const base = "/panel-de-control/preguntas/json/"
   const exportando = pathname === base + "exportar"
+  const eliminando = pathname === base + "eliminar"
   const [id, elegir] = useState("")
   const [seleccion, marcar] = useState<number>()
   const [opciones, cambiar] = useState(3)
@@ -25,6 +28,11 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
   const [ocupado, esperar] = useState(false)
   const s = destinos.find(d => d.id === id)
   const p = lista[i]
+
+  useEffect(() => {
+    const destino = new URLSearchParams(window.location.search).get("simulador")
+    if (destino) elegir(destino)
+  }, [])
 
   function limpiar() {
     cargar([]); ir(0); avisar(""); recordar(undefined); marcar(undefined)
@@ -67,13 +75,13 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
 
   async function enviar() {
     if (!s || ocupado || !lista.length) return
-    const cantidad = lista.length === 1 ? "1 pregunta" : lista.length + " preguntas"
-    if (!confirm(`¿Registrar ${cantidad} en ${s.examen} · ${s.titulo}? El simulador pasará de ${s.cantidad} a ${s.cantidad + lista.length} preguntas.`)) return
+    if (!confirm(`¿Registrar ${lista.length} preguntas en ${s.examen} · ${s.titulo}? Total: ${s.cantidad + lista.length}.`)) return
     esperar(true)
     try {
       const r = await guardar(id, s.cantidad, JSON.stringify(lista))
       if (r.error) return avisar(r.error)
       limpiar(); elegir("")
+      router.refresh()
       avisar(s.titulo + " · Registro completo. Total de preguntas: " + r.total)
     } catch { avisar("No hubo confirmación. Recarga y comprueba el total.") }
     finally { esperar(false) }
@@ -91,12 +99,12 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
     {children}
     <div className={ui.tarjeta}>
       <nav className={ui.tabs} aria-label="Gestión de preguntas">
-        {[["importar","Importar preguntas"],["exportar","Exportar preguntas"]].map(([ruta, titulo]) =>
+        {[["importar","Importar preguntas"],["exportar","Exportar preguntas"],["eliminar","Eliminar preguntas"]].map(([ruta, titulo]) =>
           <Link key={ruta} href={base+ruta} aria-current={pathname === base+ruta ? "page" : undefined}>
             {titulo}{ruta === "importar" && lista.length > 0 ? " ("+lista.length+")" : ""}
           </Link>)}
       </nav>
-      {exportando ? <Exportar destinos={destinos} /> : <>
+      {exportando ? <Exportar destinos={destinos} /> : eliminando ? <Eliminar destinos={destinos} /> : <>
       <p>Selecciona el simulador y carga el JSON. Puedes registrar todas las preguntas o quitar las que no quieras incluir.</p>
       <div className={ui.barra}>
         <label>Simulador de destino
@@ -150,7 +158,7 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
           <button disabled={!i || ocupado} onClick={() => navegar(i-1)}>Anterior</button>
           <button disabled={i+1 === lista.length || ocupado} onClick={() => navegar(i+1)}>Siguiente</button>
           <button className={ui.quitar} disabled={ocupado} onClick={quitar}>Quitar del lote</button>
-          <button className={ui.guardar} disabled={ocupado} onClick={enviar}>
+          <button className={ui.guardar} disabled={ocupado} onClick={() => enviar()}>
             Registrar {lista.length} {lista.length === 1 ? "pregunta" : "preguntas"}
           </button>
         </div>
@@ -159,3 +167,4 @@ export default function Importador({ destinos, children }: { destinos: Destino[]
     </div>
   </main>
 }
+

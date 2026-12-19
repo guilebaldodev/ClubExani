@@ -50,6 +50,9 @@ const SimuladorSchema = new Schema(
 
     // CONFIGURACIÓN DEL SIMULADOR
 
+    // Se marca al entregar un examen; impide borrar documentos que puedan estar en uso.
+    bancoIniciado: { type: Boolean, default: false },
+
     contador: {
       type: Number,
       default: 0,

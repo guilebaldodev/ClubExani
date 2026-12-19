@@ -78,3 +78,4 @@ export function validar(raw: string, areas: string[]) {
     } catch (e) { throw Error("Reactivo " + (i+1) + ": " + (e as Error).message) }
   })
 }
+

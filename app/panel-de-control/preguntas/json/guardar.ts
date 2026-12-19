@@ -6,34 +6,35 @@ import Pregunta from "@/models/Pregunta"
 import Simulador from "@/models/Simulador"
 import { areas, esAdmin } from "./datos"
 import { clave, validar, formato } from "./validar"
-
-class Conflicto extends Error {}
+import { activo, Conflicto, idValido } from "./banco-plan"
+import { actualizarTotal } from "./banco"
 
 export async function guardar(id: string, cantidad: number, raw: string) {
-  if (!(await esAdmin()) || typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id))
-    return { error: "Sin permiso o destino inválido." }
+  if (!(await esAdmin()) || !idValido(id)) return { error: "Sin permiso o destino inválido." }
   try {
     const total = await mongoose.connection.transaction(async session => {
       const s = await Simulador.findById(id).session(session)
       if (!s) throw new Conflicto("El simulador ya no existe.")
-      const lote = validar(raw, areas(s.examen))
-      const actuales = await Pregunta.find({ simuladores: s._id }, "contenidoHTML").session(session)
+      let lote: ReturnType<typeof validar>
+      try { lote = validar(raw, areas(s.examen)) }
+      catch (e) { throw new Conflicto((e as Error).message) }
+      const actuales = await Pregunta.find({ simuladores: s._id, ...activo }, "contenidoHTML").session(session)
       if (actuales.length !== cantidad) throw new Conflicto("El total cambió. Recarga y revisa el lote.")
       const existentes = new Set(actuales.map(p => clave(p.contenidoHTML)))
       const repetido = lote.findIndex(p => existentes.has(clave(formato(p).contenidoHTML)))
       if (repetido >= 0) throw new Conflicto("El reactivo " + (repetido+1) + " ya existe en este simulador.")
-      await Pregunta.insertMany(lote.map(p => ({
+      if (lote.length) await Pregunta.insertMany(lote.map(p => ({
         examen: s.examen, area: p.area, simuladores: [s._id], origen: p.origen,
         resumen: p.pregunta.slice(0,120), ...formato(p)
       })), { session, ordered: true })
-      const n = actuales.length + lote.length
-      await Simulador.updateOne({ _id: s._id }, { $set: { totalPreguntas: n } }, { session })
-      return n
+      return actualizarTotal(id, session)
     })
     revalidatePath("/panel-de-control/preguntas/json", "layout")
     revalidatePath("/panel-de-control/preguntas")
+    revalidatePath("/panel-de-control/simuladores")
+    revalidatePath("/simuladores", "layout")
     return { total }
   } catch (e) {
-    return { error: e instanceof Conflicto ? e.message : "No se pudo confirmar la importación. Revisa el total antes de reintentar." }
+    return { error: e instanceof Conflicto ? e.message : "No se pudo confirmar la operación. Recarga y comprueba el banco antes de reintentar." }
   }
 }
